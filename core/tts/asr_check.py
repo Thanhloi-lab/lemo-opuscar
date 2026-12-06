@@ -21,6 +21,7 @@ Exit codes: 0 all lines pass; 1 some lines differ; 2 the check could not run (mo
 import sys, json, re, os, argparse, difflib, unicodedata
 
 CJK = re.compile('[㐀-鿿豈-﫿぀-ヿ가-힯]')
+VI_CHARS = re.compile('[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]', re.I)
 # kana for telling Japanese apart: hiragana and katakana letters, small and half-width katakana; not ・ ー ゠ or the iteration marks,
 # which Chinese text uses too (列夫・托尔斯泰)
 KANA = re.compile('[\u3041-\u3096\u30a1-\u30fa\u31f0-\u31ff\uff66-\uff9d]')
@@ -137,13 +138,20 @@ def zh_check(a, b, threshold):
 def detect_lang(texts):
     """auto: CJK script decides, then kana mean Japanese and hangul Korean (Whisper is told the language, so Japanese must not be sent as zh).
     Kana or hangul have to be a real part of the text, a tenth of its CJK characters or more: Japanese and Korean lines are mostly kana or
-    hangul, while a Chinese script may write a name with ・ or use a single の."""
+    hangul, while a Chinese script may write a name with ・ or use a single の. Vietnamese diacritics select vi."""
     s = ''.join(texts)
     cjk = len(CJK.findall(s)); latin = len(re.findall('[A-Za-z]', s))
-    if not (cjk and cjk >= 0.3 * (cjk + latin)): return 'en'
+    if not (cjk and cjk >= 0.3 * (cjk + latin)):
+        return 'vi' if len(VI_CHARS.findall(s)) >= 3 else 'en'
     kana, hangul = len(KANA.findall(s)), len(HANGUL.findall(s))
     if hangul >= 0.1 * cjk and hangul >= kana: return 'ko'
     return 'ja' if kana >= 0.1 * cjk else 'zh'
+
+
+def norm_vi(s):
+    """Unicode-aware word list for Vietnamese comparison (keeps diacritics, drops punctuation and case)."""
+    s = unicodedata.normalize('NFC', s).lower().replace('-', ' ')
+    return [w for w in re.findall(r'\w+', s, re.UNICODE) if w]
 
 
 def compare(want, got, lang, threshold=0.92):
@@ -153,6 +161,10 @@ def compare(want, got, lang, threshold=0.92):
         # Bare numerals on the script's side are tried whole and digit by digit (二〇二六 / 2026; 三二一 / 3、2、1)
         tries = [zh_check(zh_tokens(want, True, dd), zh_tokens(got, dec, not dec), threshold) for dd in (False, True) for dec in (True, False)]
         return next((t for t in tries if t[0]), tries[0])
+    if lang == 'vi':
+        a, b = ' '.join(norm_vi(want)), ' '.join(norm_vi(got))
+        r = difflib.SequenceMatcher(None, a, b).ratio() if (a or b) else 1.0
+        return r >= threshold, '' if r >= threshold else f'similarity {r:.3f} < {threshold}'
     a, b = norm_en(want), norm_en(got)
     return a == b, ''
 
