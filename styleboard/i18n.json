@@ -280,6 +280,11 @@
    "culture",
    "story"
   ],
+  "pastoral-cel-anime": [
+   "story",
+   "brand",
+   "product"
+  ],
   "pen-plotter": [
    "data"
   ],
@@ -479,6 +484,7 @@
   "Archaeology, sites and reconstructions": "考古、遗址与复原",
   "Astronomy, deep space and survey": "天文、深空与巡天",
   "Product launches": "产品发布",
+  "Product storytelling": "产品故事",
   "SaaS": "SaaS",
   "Keynotes": "发布会",
   "Annual reports": "年报",
@@ -929,6 +935,10 @@
   "papercut-red": {
    "en": "Chinese window-flower paper-cuts brought to life: jointed red cut-outs on paper grounds, where the cut is the drawing and the holes are where the light gets in.",
    "zh": "动起来的窗花剪纸：带关节的红纸人物贴在纸底上，剪痕就是线条，镂空处透进光来。"
+  },
+  "pastoral-cel-anime": {
+   "en": "Sunlit hand-painted gouache clouds and rolling meadows layered behind warm-brown two-tone cel subjects on twos, dappled daylight, and optional hybrid painted plates.",
+   "zh": "明朗手绘水粉云海与青翠坡地之上，搭配暖棕描边二分赛璐璐主体、斑驳日光及可选混合绘本图层合成的竖屏动画风格。"
   },
   "pen-plotter": {
    "en": "A pen plotter on a desk draws the subject stroke by stroke with real pens and ink, with pen changes, pen-up travel and the camera beside the machine.",
