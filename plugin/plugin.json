@@ -1,0 +1,17 @@
+{
+  "name": "lemo-opuscar",
+  "displayName": "Lemo-Opuscar",
+  "version": "2.1.0",
+  "description": "Direct and produce code-rendered short and multi-part films in 100 predefined styles — with studio workflow agents, contrast-aware 3-state karaoke subtitles, hardware GPU acceleration, and autonomous cross-model review.",
+  "author": {
+    "name": "Thanhloi-lab (fork of Lemomo)",
+    "url": "https://github.com/Thanhloi-lab/lemo-opuscar"
+  },
+  "homepage": "https://lemomo-ai.github.io/lemo-opuscar/",
+  "repository": "https://github.com/Thanhloi-lab/lemo-opuscar",
+  "suggestedPrompts": [
+    "Set up a new video workspace folder on this machine using opuscar-studio",
+    "Make a video about my topic using the 7-step studio workflow",
+    "Which film styles are available in Lemo-Opuscar?"
+  ]
+}

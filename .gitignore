@@ -138,3 +138,9 @@ styles/*/demo/stills/*_v1*
 
 # isometric-picture-book: the character list its font subset step writes
 styles/isometric-picture-book/demo/tools/chars.txt
+
+# ---- Studio workspace runtime & machine-local hardware scans ----
+hardware.json
+**/.runtime/
+studio/__pycache__/
+plugin/__pycache__/
