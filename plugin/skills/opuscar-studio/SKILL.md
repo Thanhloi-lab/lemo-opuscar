@@ -21,10 +21,15 @@ Follow `<workspace>/AGENTS.md` (if present) and `$LIB/{AGENTS,DIRECTOR,TECHNIQUE
 
 ## Step 1 — Idea -> Brief & Folder Setup
 
-1. Ask 1 concise round of clarifying questions (angle, audience level, custom examples/code/logos, `16:9` vs `9:16`, language).
+1. Ask 1 concise round of clarifying questions — **MANDATORY: use `ask_question` to let the user choose the compute mode** (unless already stated in the request), alongside angle, audience level, custom examples/code/logos, `16:9` vs `9:16`, and language:
+   - Compute mode options:
+     1. `(Recommended) Hybrid — Local code/preview + Offload Render & Mux sang Google Colab` (`--compute hybrid-colab --offload render,mux`)
+     2. `Local hoàn toàn` (`--compute local`)
+     3. `Hybrid — Offload Voice/ASR (TTS + Whisper) sang Google Colab` (`--compute hybrid-colab --offload voice,asr`)
+     4. `Hybrid — Offload cả Voice/ASR và Render/Mux sang Google Colab` (`--compute hybrid-colab --offload voice,asr,render,mux`)
 2. Create `<slug>/` and `video.json`:
    ```sh
-   "$LIB/.venv/bin/python" "$LIB/studio/new_video.py" <slug> --title "<Title>" --dir "<workspace_dir>" [--aspect 9:16] [--lang vi|en|zh] [--parts N]
+   "$LIB/.venv/bin/python" "$LIB/studio/new_video.py" <slug> --title "<Title>" --dir "<workspace_dir>" [--aspect 9:16] [--lang vi|en|zh] [--compute local|hybrid-colab] [--offload voice,asr,render,mux] [--parts N]
    ```
 
 ## Step 2 — Script -> Parallel Review -> Revise -> [CHECKPOINT 1]
@@ -63,25 +68,43 @@ Follow `<workspace>/AGENTS.md` (if present) and `$LIB/{AGENTS,DIRECTOR,TECHNIQUE
 
 ## Step 5 — Voice, Pronunciation & Karaoke Timing
 
-1. If using Vietnamese with local `VieNeu-TTS` (and `vieneu-pronunciation` skill is installed), scan `SCRIPT.md` with `tune.py --scan` and add confirmed phonetic fixes to `~/.vieneu/glossary.json` or per-line `say` in `lines.json` (never alter `text`).
-2. Create `lines.json` and synthesize `voices/`:
-   - Vietnamese (`vieneu`): `tts_vieneu.py`
-   - English (`kokoro`): `tts.py`
-   - Chinese (`edge-tts`): `tts_zh.py`
-3. Verify every line and generate `voices/words.json`:
-   ```sh
-   "$LIB/.venv/bin/python" "$LIB/core/tts/asr_check.py" "<film_dir>/lines.json" "<film_dir>/voices"
-   ```
-4. Lock sentence placement in `timing.json`, then generate `karaoke_cues.json` + `subtitles_<lang>.srt`:
-   ```sh
-   "$LIB/.venv/bin/python" "$LIB/studio/karaoke.py" "<film_dir>/lines.json" "<film_dir>/voices/words.json" "<film_dir>/timing.json" --out-cues "<film_dir>/karaoke_cues.json" --out-srt "<film_dir>/subtitles_<lang>.srt"
-   ```
+Check `video.json`'s `compute.offload`:
+- **If `voice` or `asr` is in `compute.offload`:**
+  1. Scan `SCRIPT.md` (`tune.py --scan` when using VieNeu-TTS) and prepare `lines.json` locally.
+  2. Run voice synthesis + ASR directly on Colab GPU via `google-colab-cli` (`studio/colab_run.py` packs, provisions VM, uploads, runs `colab/worker.py`, downloads, stops VM, and unpacks automatically):
+     ```sh
+     "$LIB/.venv/bin/python" "$LIB/studio/colab_run.py" "<film_dir>" --stage voice --gpu T4
+     ```
+     *(If `colab` CLI is not authenticated yet, ask the user to complete one-time login via `colab sessions` or `--auth adc`. Only fall back to `studio/colab_pack.py` + `colab/render_on_colab.ipynb` if CLI auth is unavailable.)*
+  3. Once unpacked into `<film_dir>/voices/`, lock `timing.json` and run `studio/karaoke.py`.
+- **Otherwise (local):**
+  1. If using Vietnamese with local `VieNeu-TTS` (and `vieneu-pronunciation` skill is installed), scan `SCRIPT.md` with `tune.py --scan` and add confirmed phonetic fixes to `~/.vieneu/glossary.json` or per-line `say` in `lines.json` (never alter `text`).
+  2. Create `lines.json` and synthesize `voices/`:
+     - Vietnamese (`vieneu`): `tts_vieneu.py`
+     - English (`kokoro`): `tts.py`
+     - Chinese (`edge-tts`): `tts_zh.py`
+  3. Verify every line and generate `voices/words.json`:
+     ```sh
+     "$LIB/.venv/bin/python" "$LIB/core/tts/asr_check.py" "<film_dir>/lines.json" "<film_dir>/voices"
+     ```
+  4. Lock sentence placement in `timing.json`, then generate `karaoke_cues.json` + `subtitles_<lang>.srt`:
+     ```sh
+     "$LIB/.venv/bin/python" "$LIB/studio/karaoke.py" "<film_dir>/lines.json" "<film_dir>/voices/words.json" "<film_dir>/timing.json" --out-cues "<film_dir>/karaoke_cues.json" --out-srt "<film_dir>/subtitles_<lang>.srt"
+     ```
 
 ## Step 6 — Produce, Score, Mix & Render
 
 1. Score music & foley (`core/audio/sampler.py`, `pluck.py`, `sfx.py`) in `mix.py` aligned to `timeline.js` / `events.json`.
 2. Ensure `build.sh` sets `LIB=${LIB:-...}`, runs `studio/prepare_film.py --strict-contrast` and `studio/karaoke.py`, then `events.mjs`, `video.mjs`, `mix.py`, `mux.sh` (`-14 LUFS`), and `poster.jpg` capture.
-3. Run `build.sh` and `node core/render/readcheck.mjs`.
+3. Verify code & stills locally (`studio/prepare_film.py --strict-contrast`, `still.mjs` key frames, `events.mjs`, `node core/render/readcheck.mjs`).
+4. Check `video.json`'s `compute.offload`:
+   - **If `render` or `mux` is in `compute.offload`:** Do **not** run `video.mjs`, `mux.sh`, or `merge_parts.py` locally. Execute the full Colab render + mux + merge pipeline directly via `google-colab-cli`:
+     ```sh
+     "$LIB/.venv/bin/python" "$LIB/studio/colab_run.py" "<film_dir>" --stage render --gpu T4
+     ```
+     *(Automatically packs `<film_dir>`, uploads to Colab VM, runs `colab/worker.py`, downloads `<slug>-colab-out-render.zip`, stops the VM, and unpacks results back into `<film_dir>`. Only fall back to `studio/colab_pack.py` + `colab/render_on_colab.ipynb` if `colab` CLI cannot authenticate.)*
+     Once unpacked, continue directly to Step 7.
+   - **Otherwise (local):** Run `build.sh` and `node core/render/readcheck.mjs` locally (for multi-part, run `studio/merge_parts.py`).
 
 ## Step 7 — QA & Delivery
 
@@ -109,6 +132,6 @@ Authorized whenever the user chooses `autonomous-cross-model` at Checkpoint 1 (o
 
 ## Hardware Profile & GPU-First Concurrency
 
-- Consult `<workspace>/hardware.json` (generated by `studio/hardware_scan.py`).
-- **GPU-first:** Never fall back blindly to CPU just because CUDA is absent. Use the detected GPU encoder (`h264_amf` / `h264_nvenc` / `h264_videotoolbox` / `h264_qsv` in `studio/merge_parts.py --encoder auto`), keep hardware WebGL active (never force `LEMO_ANGLE=swiftshader`), and prefer GPU-compatible packages (`onnxruntime-directml` / Vulkan on AMD, CUDA on NVIDIA, MPS/Metal on Apple) for any new ML/vision dependency.
+- Consult `<workspace>/hardware.json` (generated by `studio/hardware_scan.py`) and `video.json`'s `compute.mode` / `compute.offload` (`local` vs `hybrid-colab` via `$LIB/studio/colab_run.py` + `google-colab-cli`, with `$LIB/colab/render_on_colab.ipynb` as browser fallback).
+- **GPU-first (when running local):** Never fall back blindly to CPU just because CUDA is absent. Use the detected GPU encoder (`h264_amf` / `h264_nvenc` / `h264_videotoolbox` / `h264_qsv` in `studio/merge_parts.py --encoder auto`), keep hardware WebGL active (never force `LEMO_ANGLE=swiftshader`), and prefer GPU-compatible packages (`onnxruntime-directml` / Vulkan on AMD, CUDA on NVIDIA, MPS/Metal on Apple) for any new ML/vision dependency.
 - **Parallel workers:** Run disjoint `parts/part-XX/` builds in parallel (`RENDER_SLOTS=2`, `--workers 3` each; `--workers 6` for a solo render).

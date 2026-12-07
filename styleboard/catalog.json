@@ -1052,24 +1052,6 @@
   ]
  },
  {
-  "slug": "pastoral-cel-anime",
-  "num": "100",
-  "en": "Pastoral Cel Anime",
-  "cn": "田园赛璐璐动画",
-  "cat": "卡通动画",
-  "cat_en": "Cartoons",
-  "film": "Morning on Wind Hill",
-  "film_cn": "风丘晨光",
-  "line": "Sunlit 5-layer multiplane cel animation with gouache cumulus skies, warm espresso outlines (#3D2B1F), 24/12/8 fps triple cadence, complete seated anatomy occlusion, dappled daylight, and optional hybrid painted-plate compositing.",
-  "line_cn": "明朗五层多平面手绘赛璐璐动画：水粉云海、暖棕描边（#3D2B1F）、24/12/8 fps 三重帧率节拍、完整坐姿遮挡分层、斑驳日光与可选混合绘本图层合成。",
-  "uses": [
-   "Brand history",
-   "Product storytelling",
-   "Nostalgia"
-  ],
-  "dur": 0
- },
- {
   "slug": "pixel-rpg",
   "num": "58",
   "en": "16-bit Pixel RPG",

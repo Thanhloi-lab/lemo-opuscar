@@ -280,11 +280,6 @@
    "culture",
    "story"
   ],
-  "pastoral-cel-anime": [
-   "story",
-   "brand",
-   "product"
-  ],
   "pen-plotter": [
    "data"
   ],
@@ -425,6 +420,9 @@
  },
  "uses_cn": {
   "Brand history": "品牌历史",
+  "Worldbuilding & explainers": "世界观与科普讲解",
+  "Product & brand dioramas": "产品与品牌微缩场景",
+  "Vertical Reels & Shorts": "竖屏短视频与 Reels",
   "Archive stories": "档案故事",
   "Museums": "博物馆",
   "Luxury & hospitality": "奢侈品与酒店",
@@ -935,10 +933,6 @@
   "papercut-red": {
    "en": "Chinese window-flower paper-cuts brought to life: jointed red cut-outs on paper grounds, where the cut is the drawing and the holes are where the light gets in.",
    "zh": "动起来的窗花剪纸：带关节的红纸人物贴在纸底上，剪痕就是线条，镂空处透进光来。"
-  },
-  "pastoral-cel-anime": {
-   "en": "Sunlit 5-layer multiplane cel animation with gouache clouds and meadows, warm espresso outlines (#3D2B1F), 24/12/8 fps triple cadence, complete seated anatomy occlusion, dappled daylight, and optional hybrid painted plates.",
-   "zh": "明朗五层多平面手绘赛璐璐动画：水粉云海与青翠坡地、暖棕描边（#3D2B1F）、24/12/8 fps 三重帧率节拍、完整坐姿遮挡分层、斑驳日光与可选混合绘本图层合成。"
   },
   "pen-plotter": {
    "en": "A pen plotter on a desk draws the subject stroke by stroke with real pens and ink, with pen changes, pen-up travel and the camera beside the machine.",

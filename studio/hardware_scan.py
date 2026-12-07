@@ -355,7 +355,13 @@ def run_scan(
     skip_playwright: bool = False,
 ) -> dict:
     lib_root = (lib_dir or LIB_ROOT).resolve()
-    vieneu_root = vieneu_dir or (Path(os.environ["VIENEU_TTS_DIR"]).resolve() if os.environ.get("VIENEU_TTS_DIR") else None)
+    env_vieneu = os.environ.get("VIENEU_TTS_DIR", "").strip()
+    if not vieneu_dir and not env_vieneu:
+        for cand in (Path(r"C:\PersonalProject\VieNeu-TTS"), Path(r"D:\VieNeu-TTS")):
+            if cand.is_dir():
+                vieneu_dir = cand
+                break
+    vieneu_root = vieneu_dir or (Path(env_vieneu).resolve() if env_vieneu else None)
 
     cpu, ram_gb, gpus = scan_cpu_ram_gpus()
     ffmpeg_info = scan_ffmpeg()

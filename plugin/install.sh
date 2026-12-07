@@ -14,12 +14,18 @@ echo "Recorded library home ($REPO_ROOT) -> $HOME/.lemo-opuscar-home"
 
 WORKSPACE=""
 LOGOS=""
+ASPECT="16:9"
+LANG_CODE="vi"
+VOICE=""
 FORCE_FLAG=""
 SKIP_DEPS=0
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --workspace) WORKSPACE=$2; shift 2 ;;
     --logos) LOGOS=$2; shift 2 ;;
+    --aspect) ASPECT=$2; shift 2 ;;
+    --lang) LANG_CODE=$2; shift 2 ;;
+    --voice) VOICE=$2; shift 2 ;;
     --force) FORCE_FLAG="--force"; shift ;;
     --skip-deps) SKIP_DEPS=1; shift ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
@@ -33,8 +39,9 @@ fi
 if [ -n "$WORKSPACE" ]; then
   PY="$REPO_ROOT/.venv/bin/python"
   [ -x "$PY" ] || PY=python3
-  set -- "$REPO_ROOT/studio/init_workspace.py" "$WORKSPACE"
+  set -- "$REPO_ROOT/studio/init_workspace.py" "$WORKSPACE" --aspect "$ASPECT" --lang "$LANG_CODE"
   [ -n "$LOGOS" ] && set -- "$@" --logos "$LOGOS"
+  [ -n "$VOICE" ] && set -- "$@" --voice "$VOICE"
   [ -n "$FORCE_FLAG" ] && set -- "$@" "$FORCE_FLAG"
   PYTHONUTF8=1 "$PY" "$@"
 fi

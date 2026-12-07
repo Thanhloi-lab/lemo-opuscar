@@ -47,7 +47,7 @@ If the user hasn't picked a style:
 - Then ask them to type the name. The list goes in your own message (a command's output isn't shown to them), and the question is plain text, not `ask_question`: its few options would hide the rest of the list.
 
 <!-- style-list:start -->
-All 100 styles · 全部风格:
+All 99 styles · 全部风格:
 
 - **剪辑纪实 Edit & Documentary** (8): 字幕新闻 Caption News, 1920s 新闻影片 1920s Newsreel, 实时倒计时分屏 Live Countdown Split-screen, 城市交响曲 City Symphony, 视觉调查 Visual Investigation, 构成主义蒙太奇 Constructivist Montage, 体育战术板 Sports Telestrator, 电视新闻包装 Broadcast News Package
 - **绘画插画 Painting & Illustration** (5): 蜡笔儿童绘本 Crayon Picture Book, 水彩笔刷 Watercolor Brush, 油画厚涂 Impasto Oil Painting, 钢笔淡彩 Urban Sketch · Pen & Wash, 彩铅科普插画 Colored-Pencil Science Illustration
@@ -56,7 +56,7 @@ All 100 styles · 全部风格:
 - **印刷版画 Print & Printmaking** (8): 孔版印刷 Risograph Print, 网点档案 Halftone Dossier, 木刻版画 Woodcut Print, 铜版画 Copperplate Engraving, 丝印旅行海报 Silkscreen Travel Poster, 刮版画长镜头 Scratchboard Long Take, 波普艺术 Pop Art, 复古版画拼贴 Vintage Engraving Collage
 - **平面排版 Graphic & Type** (8): 瑞士动态排版 Swiss Motion Graphics, 60s 间谍片头 60s Spy Title Sequence, 装饰艺术 Art Deco, 象形运动图形 Pictogram Motion, 包豪斯几何 Bauhaus Shapes, 扁平尺度漫游 Scale Zoom Explainer, 文字闪切 Text Flash Cuts ✦, 剪影律动 Silhouette Rhythm
 - **线稿图解 Line Diagrams** (8): 工程蓝图 Blueprint, 等距信息图 Isometric Infographic, 产品拆解 Exploded Teardown, 线稿剖面图解 Line-Art Cutaway, 分色机械图解 Color-Coded Mechanism, 说明书插画 Instruction Manual Art, 笔式绘图仪 Pen Plotter, 流水线图解 Assembly-Line Diagram
-- **卡通动画 Cartoons** (7): 1930s 橡皮管卡通 1930s Rubber Hose Cartoon, 80 年代赛璐璐动画 80s Cel Anime, 科幻情景喜剧卡通 Sci-Fi Sitcom Toon, 50s 扁平卡通 Mid-century Cartoon, 搞笑历史卡通 Comic History Cartoon ✦, 黑白漫画分格 Manga Panels ✦, 田园赛璐璐动画 Pastoral Cel Anime
+- **卡通动画 Cartoons** (6): 1930s 橡皮管卡通 1930s Rubber Hose Cartoon, 80 年代赛璐璐动画 80s Cel Anime, 科幻情景喜剧卡通 Sci-Fi Sitcom Toon, 50s 扁平卡通 Mid-century Cartoon, 搞笑历史卡通 Comic History Cartoon ✦, 黑白漫画分格 Manga Panels ✦
 - **电子游戏 Games** (4): 16-bit 像素 RPG 16-bit Pixel RPG, 2.5D 像素 2.5D Pixel Art, 微游戏快闪 Microgame Frenzy, 节奏综艺 Rhythm Game Show
 - **胶片录像 Film & Tape** (5): CRT 字符终端 CRT ASCII Terminal, 1920s 默片 1920s Silent Film, 后室录像带 Liminal Found Footage, 胶片直刻 Scratch Film, 双重曝光 Double Exposure
 - **屏幕界面 Screens & Interfaces** (6): 暗色科技发布 Dark Tech Keynote, 像素小人录屏 Mascot Screencast, 科幻全息界面 Sci-fi Hologram HUD, 桌面卡片穿梭 Tabletop App Flythrough, 表格动画 Spreadsheet Film, 1-bit 点阵 1-bit Dither
@@ -76,6 +76,11 @@ All 100 styles · 全部风格:
    - the film's language, if it isn't obvious (default: the language they write in or chose, for voice and subtitles);
    - whether they want to review a storyboard first (default: no);
    - anything missing on their machine: before you ask, run `sh plugin/skills/lemo-opuscar/scripts/setup.sh` from the library root (on Windows PowerShell where `sh` is not on `PATH`, run via Git Bash: `& "C:\Program Files\Git\bin\sh.exe" plugin/skills/lemo-opuscar/scripts/setup.sh`) and include what it reports. Start `… setup.sh deps` (core only) in the background, if it isn't already running: it takes a few minutes the first time. Add the voice and music tiers later, only if the film needs them (TECHNIQUE.md §1);
+   - **compute mode (mandatory — ask via `ask_question` unless the user already chose):** whether to run everything locally, or keep writing/coding/still-preview local while offloading heavy stages to Google Colab (`studio/colab_run.py` via `google-colab-cli`):
+     1. `(Recommended) Hybrid — Local code/preview + Offload Render & Mux sang Google Colab`
+     2. `Local hoàn toàn` (chạy Voice/ASR, Render & Mux trực tiếp trên máy local)
+     3. `Hybrid — Offload Voice/ASR (TTS + Whisper) sang Google Colab` (render ở local)
+     4. `Hybrid — Offload cả Voice/ASR và Render/Mux sang Google Colab`
    - for a style marked ✦, how they will make the images, if Antigravity's `image-generator` subagent is unavailable and the image check below fails.
 
    **A style marked ✦ draws with an image generator** (its `style.json` says `"needs": ["image-generation"]`). In Antigravity, you can generate and edit the required sheets/panels directly with the built-in `image-generator` subagent (`invoke_subagent` with `TypeName: "image-generator"`), saving outputs under the names the style expects (tell the user how many images and of what before generating). Alternatively, run `python3 core/image/gen_image.py --check` from the library root to use Codex CLI, or ask what other image tool they want to use (another image API or app, or their own drawings; you give them the prompts and the file names). With no image generator at all, tell them plainly that a film in this style can't start, and offer two or three other styles that fit their topic. Never draw the characters in code as a stand-in.
@@ -84,7 +89,9 @@ All 100 styles · 全部风格:
 2. **Treatment.** Write `TREATMENT.md` in the project folder (DIRECTOR.md §4), before you open the demo (an Edit & Documentary style gathers its material first: **Treatment first** above).
 3. **Look.** Render style frames or a model sheet with the real drawing code and check them against `STYLE.md` (DIRECTOR.md §5).
 4. **Storyboard, only if the user asked for it** (DIRECTOR.md §5). **Stop and wait for approval.** Otherwise don't stop.
-5. **Produce.** Voice (default: local `D:\VieNeu-TTS` via `core/tts/tts_vieneu.py`, unless the user provides another voice/recording) → check (`core/tts/asr_check.py`) → score (repo's `core/audio/sampler.py`, `pluck.py`, `sfx.py`; can run in parallel) → animation → mix → render (TECHNIQUE.md).
+5. **Produce.**
+   - **Local stages:** Voice (default: local `C:\PersonalProject\VieNeu-TTS` via `core/tts/tts_vieneu.py`, unless the user provides another voice/recording) → check (`core/tts/asr_check.py`) → score (repo's `core/audio/sampler.py`, `pluck.py`, `sfx.py`; can run in parallel) → animation → mix → render (TECHNIQUE.md).
+   - **If the user chose Google Colab offload** for `voice`, `render`, or `all`: do **not** run those heavy stages (`tts_vieneu.py` / `asr_check.py` or `video.mjs` / `mux.sh`) locally. Finish local code, still previews (`still.mjs`), and `mix.py`/`build.sh`, then run `.venv/Scripts/python.exe studio/colab_run.py <project_dir> --stage <voice|render|all> --gpu T4` (uses official `google-colab-cli` to pack, provision a Colab VM, upload, run `colab/worker.py`, download outputs, stop the VM, and unpack automatically; if `colab` CLI is not authenticated yet, ask the user to complete one-time login via `colab sessions` or `--auth adc`; keep `studio/colab_pack.py` + `colab/render_on_colab.ipynb` only as browser fallback).
 6. **Self-check and deliver** (DIRECTOR.md §11).
 
 Report progress in the user's language. If a step fails, read the error, fix the cause and retry; go back to the user only for a decision or something only they can provide.

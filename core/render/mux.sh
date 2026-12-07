@@ -27,6 +27,11 @@ V="$1"; A="$2"; O="$3"; FPS="${4:-24}"; GR="${5:-2}"
 case "$FPS" in ''|*[!0-9.]*) die "fps must be a number, got '$FPS'";; esac
 case "$GR" in ''|*[!0-9.]*) die "grain must be a number (0 = none), got '$GR'";; esac
 case "${LEMO_COLOR:-}" in ''|bt709) ;; *) die "LEMO_COLOR must be bt709 or unset, got '$LEMO_COLOR'";; esac
+case "${LEMO_ENCODER:-libx264}" in
+  libx264) VENC="-c:v libx264 -preset slow -crf 19" ;;
+  h264_nvenc) VENC="-c:v h264_nvenc -preset p6 -cq 19 -rc vbr" ;;
+  *) die "LEMO_ENCODER must be libx264 or h264_nvenc, got '${LEMO_ENCODER}'" ;;
+esac
 # ffmpeg 7 or newer, as TECHNIQUE.md asks (older ones misreport the audio's length or reject the limiter's options with cryptic errors).
 # Only the newest ffmpeg is supported: an older one stops here with a clear message. A version that isn't a number (a git build) is let through
 command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || die "ffmpeg and ffprobe are needed (ffmpeg 7 or newer) and aren't on PATH"
@@ -116,10 +121,10 @@ B=${O##*/}; case "$B" in *.*) EXT=${B##*.} ;; *) EXT=mp4 ;; esac
 TMP="$O.$$.part.$EXT"
 trap 'rm -f "$TMP"' EXIT
 trap 'exit 130' INT; trap 'exit 143' TERM
-# shellcheck disable=SC2086  (CARGS must split on spaces into several arguments; empty by default)
+# shellcheck disable=SC2086  (VENC and CARGS must split on spaces into several arguments; CARGS empty by default)
 ffmpeg -y -loglevel error -i "$V" -i "$A" \
   -filter_complex "[0:v]$VF[v];[1:a]$LN$(lim $CEIL),aresample=48000$PAD[a]" \
-  -map "[v]" -map "[a]" -c:v libx264 -preset slow -crf 19 -r "$FPS" $CARGS -c:a aac -b:a 256k -movflags +faststart -shortest "$TMP" \
+  -map "[v]" -map "[a]" $VENC -r "$FPS" $CARGS -c:a aac -b:a 256k -movflags +faststart -shortest "$TMP" \
   || die "ffmpeg failed while writing '$O' (its message is above)"
 [ -s "$TMP" ] || die "no output was written to '$O'"
 mv -f "$TMP" "$O" || die "could not move the finished film to '$O'"

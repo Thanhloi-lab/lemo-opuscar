@@ -1,4 +1,4 @@
-"""VieNeu-TTS offline voice (local D:\\VieNeu-TTS installation; Vietnamese & bilingual):
+"""VieNeu-TTS offline voice (local C:\\PersonalProject\\VieNeu-TTS installation; Vietnamese & bilingual):
     python core/tts/tts_vieneu.py lines.json out_dir [--voice "Hải Đăng"] [--ref-audio clip.wav] [--mode v3turbo] [--precision fp32] [--temperature 0.8]
     python core/tts/tts_vieneu.py --list-voices
 
@@ -13,7 +13,7 @@ Output matches core/tts/tts.py and core/tts/tts_zh.py:
   - out_dir/.cache/ (caches unchanged lines so rebuilds skip synthesis)
 
 Environment:
-  VIENEU_TTS_DIR   path to local VieNeu-TTS repo (default: D:\\VieNeu-TTS)
+  VIENEU_TTS_DIR   path to local VieNeu-TTS repo (default: C:\\PersonalProject\\VieNeu-TTS)
 If invoked from another Python (such as Lemo-Opuscar's .venv), this script automatically
 re-execs itself with $VIENEU_TTS_DIR/.venv/Scripts/python.exe (or .venv/bin/python).
 """
@@ -24,7 +24,11 @@ import os
 import subprocess
 import sys
 
-DEFAULT_VIENEU_DIR = r"D:\VieNeu-TTS"
+DEFAULT_VIENEU_DIR = r"C:\PersonalProject\VieNeu-TTS"
+FALLBACK_VIENEU_DIRS = (
+    DEFAULT_VIENEU_DIR,
+    r"D:\VieNeu-TTS",
+)
 DEFAULT_VOICE = "Hải Đăng"
 
 
@@ -38,7 +42,13 @@ def _ensure_utf8():
 
 
 def _find_vieneu_dir():
-    return os.environ.get("VIENEU_TTS_DIR", DEFAULT_VIENEU_DIR)
+    env_dir = os.environ.get("VIENEU_TTS_DIR", "").strip()
+    if env_dir:
+        return env_dir
+    for cand in FALLBACK_VIENEU_DIRS:
+        if os.path.isdir(cand):
+            return cand
+    return DEFAULT_VIENEU_DIR
 
 
 def _find_vieneu_python(vdir):

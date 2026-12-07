@@ -47,6 +47,8 @@ def build_video_config(
     parent_slug: str | None = None,
     part_index: int | None = None,
     target_duration_sec: list[int] | None = None,
+    compute_mode: str = "local",
+    offload_steps: list[str] | None = None,
 ) -> dict:
     if aspect == "9:16":
         size = "1080x1920"
@@ -129,6 +131,11 @@ def build_video_config(
             "max_auto_revisions": 2,
             "escalate_on_blocker": True,
         },
+        "compute": {
+            "mode": compute_mode,
+            "offload": list(offload_steps or []),
+            "colab_drive_dir": "MyDrive/lemo-opuscar-jobs",
+        },
     }
 
     if structure == "multi-part":
@@ -185,6 +192,7 @@ def create_part_from_parent(
     fmt = parent_cfg.get("format") or {}
     style = parent_cfg.get("style") or {}
     voice = parent_cfg.get("voice") or {}
+    compute = parent_cfg.get("compute") or {}
 
     part_cfg = build_video_config(
         slug=part_slug,
@@ -201,6 +209,8 @@ def create_part_from_parent(
         parent_slug=parent_cfg.get("slug", parent_dir.name),
         part_index=part_index,
         target_duration_sec=fmt.get("part_chunk_target_sec"),
+        compute_mode=compute.get("mode", "local"),
+        offload_steps=list(compute.get("offload") or []),
     )
     part_json.write_text(json.dumps(part_cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     prepare_film(part_dir, workspace_root)
@@ -227,6 +237,8 @@ def main() -> int:
     ap.add_argument("--add-part", default="", help="Add a part subfolder (e.g. part-01) under --parent <film_dir>")
     ap.add_argument("--parent", default="", help="Parent film directory when using --add-part")
     ap.add_argument("--dir", default=default_ws, help="Parent workspace directory (default: $LEMO_WORKSPACE or cwd)")
+    ap.add_argument("--compute", choices=("local", "hybrid-colab"), default="local", help="Execution mode (local vs hybrid-colab)")
+    ap.add_argument("--offload", default="", help="Comma-separated stages to offload to Colab: voice,asr,render,mux")
     ap.add_argument("--force", action="store_true", help="Overwrite existing video.json if present")
     args = ap.parse_args()
 
@@ -269,6 +281,14 @@ def main() -> int:
     part_slugs = [f"part-{i:02d}" for i in range(1, args.parts + 1)] if args.parts > 0 else []
     structure = "multi-part" if part_slugs else "single"
 
+    valid_offload = {"voice", "asr", "render", "mux"}
+    offload_steps = [s.strip().lower() for s in args.offload.split(",") if s.strip()]
+    bad_offload = [s for s in offload_steps if s not in valid_offload]
+    if bad_offload:
+        print(f"Invalid --offload stage(s) {bad_offload}: choose from voice,asr,render,mux.", file=sys.stderr)
+        return 2
+    compute_mode = "hybrid-colab" if offload_steps and args.compute == "local" else args.compute
+
     cfg = build_video_config(
         slug=args.slug,
         title=title,
@@ -283,6 +303,8 @@ def main() -> int:
         structure=structure,
         parts=part_slugs,
         target_duration_sec=list(args.target_sec) if args.target_sec else None,
+        compute_mode=compute_mode,
+        offload_steps=offload_steps,
     )
     cfg_path.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     manifest = prepare_film(film_dir, parent_dir)

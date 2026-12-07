@@ -1,10 +1,21 @@
 // Launch arguments for headless Chrome. Finding the browser itself is left to playwright, matched to its version (the chromium-headless-shell installed by npm run);
 // to use a different executable: PLAYWRIGHT_CHROME=/path/to/chrome-headless-shell
 // GPU: on macOS, Metal explicitly (on newer headless-shell, --use-angle=gl falls back to SwiftShader software rendering, ~6x slower);
-//      other systems get no forced backend. LEMO_ANGLE=metal|gl|vulkan|swiftshader… overrides it; LEMO_ANGLE=default means don't pass --use-angle.
+//      other systems get no forced backend. LEMO_ANGLE=metal|gl|vulkan|egl|swiftshader… overrides it; LEMO_ANGLE=default means don't pass --use-angle.
+// Sandbox: LEMO_NO_SANDBOX=1 (auto-enabled when running as root on Linux, e.g. Google Colab) adds --no-sandbox --disable-setuid-sandbox --disable-dev-shm-usage.
 export const EXE = process.env.PLAYWRIGHT_CHROME || undefined;   // undefined = let playwright find it
 const angle = process.env.LEMO_ANGLE || (process.platform === 'darwin' ? 'metal' : 'default');
-export const ARGS = [...(angle === 'default' ? [] : [`--use-angle=${angle}`]), '--enable-gpu', '--ignore-gpu-blocklist', '--font-render-hinting=none', '--force-color-profile=srgb'];
+const angleArgs =
+  angle === 'default' ? [] :
+  angle === 'egl' ? ['--use-gl=angle', '--use-angle=egl'] :
+  angle === 'swiftshader' ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] :
+  [`--use-angle=${angle}`];
+const noSandbox = process.env.LEMO_NO_SANDBOX === '1' || (process.platform === 'linux' && typeof process.getuid === 'function' && process.getuid() === 0);
+export const ARGS = [
+  ...angleArgs,
+  ...(noSandbox ? ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'] : []),
+  '--enable-gpu', '--ignore-gpu-blocklist', '--font-render-hinting=none', '--force-color-profile=srgb',
+];
 
 // A lost WebGL context leaves the page alive but no longer drawing: the frames come out blank and the render would still
 // exit 0. Two causes: a virtualised GPU (most cloud VMs and CI runners: Chrome creates the context and drops it right away),

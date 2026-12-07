@@ -1,8 +1,8 @@
 {
   "name": "lemo-opuscar",
   "displayName": "Lemo-Opuscar",
-  "version": "2.1.0",
-  "description": "Direct and produce code-rendered short and multi-part films in 100 predefined styles — with studio workflow agents, contrast-aware 3-state karaoke subtitles, hardware GPU acceleration, and autonomous cross-model review.",
+  "version": "2.4.0",
+  "description": "Direct and produce code-rendered short and multi-part films in 101 predefined styles — with studio workflow agents, contrast-aware 3-state karaoke subtitles, hardware GPU acceleration, Hybrid Google Colab CLI offload (google-colab-cli), and autonomous cross-model review.",
   "author": {
     "name": "Thanhloi-lab (fork of Lemomo)",
     "url": "https://github.com/Thanhloi-lab/lemo-opuscar"
