@@ -33,7 +33,24 @@ def run(cmd: str, cwd: Path | str | None = None, env: dict[str, str] | None = No
     merged_env = os.environ.copy()
     if env:
         merged_env.update(env)
-    proc = subprocess.run(cmd, shell=True, cwd=str(cwd) if cwd else None, env=merged_env, text=True)
+    proc = subprocess.Popen(
+        cmd,
+        shell=True,
+        cwd=str(cwd) if cwd else None,
+        env=merged_env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        bufsize=1,
+    )
+    assert proc.stdout is not None
+    for line in proc.stdout:
+        s = line.rstrip("\r\n")
+        if s:
+            print(s, flush=True)
+    proc.wait()
     if check and proc.returncode != 0:
         raise RuntimeError(f"Command failed (exit {proc.returncode}): {cmd}")
     return proc.returncode
@@ -106,15 +123,24 @@ def main() -> None:
     ff_ver = subprocess.getoutput("ffmpeg -version 2>/dev/null | head -n 1").strip()
     fm = re.search(r"version (?:n)?(\d+)\.", ff_ver)
     if not fm or int(fm.group(1)) < 7:
-        log("Installing FFmpeg 7+ static build (with NVENC support)...")
+        log("Installing FFmpeg 7.1 static build (Colab driver-compatible NVENC)...")
         rc = run(
-            "wget -qO /tmp/ffmpeg.tar.xz https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz && "
+            "wget -qO /tmp/ffmpeg.tar.xz https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n7.1-latest-linux64-gpl.tar.xz && "
             "tar -xf /tmp/ffmpeg.tar.xz -C /tmp && "
-            "cp /tmp/ffmpeg-master-latest-linux64-gpl/bin/ffmpeg /usr/local/bin/ffmpeg && "
-            "cp /tmp/ffmpeg-master-latest-linux64-gpl/bin/ffprobe /usr/local/bin/ffprobe && "
+            "cp /tmp/ffmpeg-n7.1-latest-linux64-gpl/bin/ffmpeg /usr/local/bin/ffmpeg && "
+            "cp /tmp/ffmpeg-n7.1-latest-linux64-gpl/bin/ffprobe /usr/local/bin/ffprobe && "
             "chmod +x /usr/local/bin/ffmpeg /usr/local/bin/ffprobe",
             check=False,
         )
+        if rc != 0:
+            rc = run(
+                "wget -qO /tmp/ffmpeg.tar.xz https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz && "
+                "tar -xf /tmp/ffmpeg.tar.xz -C /tmp && "
+                "cp /tmp/ffmpeg-master-latest-linux64-gpl/bin/ffmpeg /usr/local/bin/ffmpeg && "
+                "cp /tmp/ffmpeg-master-latest-linux64-gpl/bin/ffprobe /usr/local/bin/ffprobe && "
+                "chmod +x /usr/local/bin/ffmpeg /usr/local/bin/ffprobe",
+                check=False,
+            )
         if rc != 0:
             run(
                 "wget -qO /tmp/ffmpeg-js.tar.xz https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz && "
