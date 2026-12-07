@@ -12,6 +12,19 @@ cp -R "$SCRIPT_DIR" "$DEST"
 printf '%s\n' "$REPO_ROOT" > "$HOME/.lemo-opuscar-home"
 echo "Recorded library home ($REPO_ROOT) -> $HOME/.lemo-opuscar-home"
 
+# Link repo-tracked custom styles (my-styles/) -> ~/lemo-my-styles for portable multi-machine sync
+if [ -d "$REPO_ROOT/my-styles" ]; then
+  if [ ! -e "$HOME/lemo-my-styles" ] && [ ! -L "$HOME/lemo-my-styles" ]; then
+    ln -s "$REPO_ROOT/my-styles" "$HOME/lemo-my-styles"
+    echo "Linked custom styles: $HOME/lemo-my-styles -> $REPO_ROOT/my-styles"
+  elif [ -L "$HOME/lemo-my-styles" ]; then
+    echo "Custom styles symlink already present: $HOME/lemo-my-styles"
+  else
+    cp -R "$REPO_ROOT/my-styles/." "$HOME/lemo-my-styles/"
+    echo "Synced repo my-styles/ -> existing folder $HOME/lemo-my-styles"
+  fi
+fi
+
 WORKSPACE=""
 LOGOS=""
 ASPECT="16:9"

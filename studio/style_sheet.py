@@ -49,23 +49,24 @@ def _load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageF
 
 
 def resolve_style_entry(slug: str, lib_dir: Path, my_styles_dir: Path) -> dict:
-    """Look up a style in ~/lemo-my-styles first, then in $LIB/styles/."""
-    custom_dir = my_styles_dir / slug
-    if custom_dir.is_dir():
-        meta_path = custom_dir / "style.json"
-        meta = json.loads(meta_path.read_text(encoding="utf-8-sig")) if meta_path.is_file() else {}
-        poster = next((custom_dir / n for n in ("styleframe.jpg", "test.jpg", "poster.jpg") if (custom_dir / n).is_file()), None)
-        if poster is None:
-            raise FileNotFoundError(f"Custom style {slug!r} has no sample image in {custom_dir}")
-        based_on = meta.get("based_on") or "custom"
-        return {
-            "slug": slug,
-            "name": meta.get("en") or slug,
-            "category": f"My Style (based on {based_on})",
-            "source": "my-styles",
-            "needs_image_gen": "image-generation" in (meta.get("needs") or []),
-            "poster": poster,
-        }
+    """Look up a style in ~/lemo-my-styles, then $LIB/my-styles/, then $LIB/styles/."""
+    for custom_root in (my_styles_dir, lib_dir / "my-styles"):
+        custom_dir = custom_root / slug
+        if custom_dir.is_dir():
+            meta_path = custom_dir / "style.json"
+            meta = json.loads(meta_path.read_text(encoding="utf-8-sig")) if meta_path.is_file() else {}
+            poster = next((custom_dir / n for n in ("styleframe.jpg", "test.jpg", "poster.jpg") if (custom_dir / n).is_file()), None)
+            if poster is None:
+                raise FileNotFoundError(f"Custom style {slug!r} has no sample image in {custom_dir}")
+            based_on = meta.get("based_on") or "custom"
+            return {
+                "slug": slug,
+                "name": meta.get("en") or slug,
+                "category": f"My Style (based on {based_on})",
+                "source": "my-styles",
+                "needs_image_gen": "image-generation" in (meta.get("needs") or []),
+                "poster": poster,
+            }
 
     lib_style_dir = lib_dir / "styles" / slug
     if lib_style_dir.is_dir():

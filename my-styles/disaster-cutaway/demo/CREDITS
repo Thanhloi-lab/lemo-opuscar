@@ -1,0 +1,8 @@
+# Credits — Disaster Cutaway Documentary (`disaster-cutaway` v2.0)
+
+- **Shared Asset Kit (`asset_kit.js`), Cutaway Engine (`disaster_engine.js`) & Extractor (`tools/extract_cutouts.py`)**: Original code authored for the `disaster-cutaway` custom style in Lemo-Opuscar (techniques informed by `visual-investigation`, `comic-history`, `shadow-puppet`, and `flat-space-explainer`, MIT License).
+- **Seamless Rock Textures (`assets/textures/rock_dark_slate.jpg`, `rock_warm_limestone.jpg`)**: AI-generated orthographic geological textures produced with Antigravity `image-generator` (2026-12-07).
+- **Shared Multi-Frame Character & Tool Sheets (`assets/raw/*.jpg` -> `assets/characters/*.png`, `assets/props/*.png`)**: AI-generated orthographic 2D cutout & silhouette sprite sheets on `#00FF00` chroma-green produced with Antigravity `image-generator` and extracted locally via `tools/extract_cutouts.py`.
+- **Fonts**: `Be Vietnam Pro` and `IBM Plex Mono` (SIL Open Font License 1.1, Google Fonts).
+
+2026-12-07 Added reusable sprites via Antigravity image-generator (chroma-extracted with extract_cutouts.py): spearfisher_swim (3f), human_huddle, human_raise_hand, speargun, fish_robalo (raw sheets in demo/assets/raw/).

@@ -1,0 +1,11 @@
+# Changes — Disaster Cutaway Documentary (`disaster-cutaway` v2.0)
+
+Made from a blank page using techniques borrowed from `visual-investigation`, `comic-history`, `shadow-puppet`, and `flat-space-explainer`, upgraded to v2.0 with a persistent Shared Asset Bank, dynamic recolor/outline engine, and minimal multi-frame limited animation.
+
+| Section | Base (`visual-investigation` / v1.0) | Now (`disaster-cutaway` v2.0) | Why |
+| :--- | :--- | :--- | :--- |
+| §1 Essence & Workflow | Per-film asset generation & hand-coded silhouette polygons | **Shared Asset Bank (`assets/catalog.json`)** reused across every episode + incremental grow-once rule | Eliminates regenerating basic people/tools per episode and guarantees consistent anatomy across an entire channel. |
+| §2 Characters | Static single cutout divers & procedural Bezier silhouettes | **Normalized Multi-Frame Action Cycles** (`diver_swim` 3f, `human_walk` 3f, `human_crawl` 3f, `human_drown` 3f, `rescuer_stand/kneel`, `victim_trapped`) extracted with `--anchor feet\|center` | Delivers realistic human anatomy + expressive minimal motion (fin kicking, walking, crawling, frantic drowning waves) with zero frame pop. |
+| §2 Recoloring & Tools | Separate PNG per color variant (yellow diver vs. blue diver) | **`asset_kit.js` Offscreen Recolor & Outline Engine**: pure-white tintable silhouette masks (infinite fill/outline/neon/reflective stripes) + selective HSL hue-shifting (`getStyledCutout`) + colored owner/alert rims on 10 shared modular props | One shared diver/tool asset instantaneously spawns an entire color-coded team or highlights critical hazards (e.g., pulsing crimson low-air tank). |
+| §2 Cutaway Biomes | Dark slate flooded, warm brown limestone, pitch-black shaft, night river | All 4 biomes powered by shared textures + shared actors/props (`oxygen_tank`, `trekking_pole`, `backpack`, `flashlight`, `caving_helmet`, `shovel`, `wheelbarrow`, `stretcher`, `boat_red`, `catfish_giant`) | Ready out of the box for cave diving, crevice entrapment, mountain hiking, excavation shaft, and drowning water-rescue documentaries. |
+| §5 Motion | Smooth gliding single poses | Dual cadence: `4–5.5 fps` stepped minimal sprite cycles (staggered `phaseOffset`) layered over `24 fps` camera, water, splash rings, bubbles & silt-out | Feels genuinely animated and urgent at low production cost. |

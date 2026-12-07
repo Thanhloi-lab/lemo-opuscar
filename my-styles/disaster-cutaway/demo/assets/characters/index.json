@@ -1,0 +1,262 @@
+{
+  "diver_swim_0": {
+    "file": "diver_swim_0.png",
+    "width": 682,
+    "height": 254,
+    "mask": false,
+    "anchor": "center",
+    "bbox": [
+      348,
+      17,
+      1010,
+      271
+    ]
+  },
+  "diver_swim_1": {
+    "file": "diver_swim_1.png",
+    "width": 682,
+    "height": 254,
+    "mask": false,
+    "anchor": "center",
+    "bbox": [
+      340,
+      293,
+      1022,
+      482
+    ]
+  },
+  "diver_swim_2": {
+    "file": "diver_swim_2.png",
+    "width": 682,
+    "height": 254,
+    "mask": false,
+    "anchor": "center",
+    "bbox": [
+      366,
+      498,
+      1023,
+      738
+    ]
+  },
+  "human_walk_0": {
+    "file": "human_walk_0.png",
+    "width": 235,
+    "height": 394,
+    "mask": true,
+    "anchor": "feet",
+    "bbox": [
+      118,
+      27,
+      345,
+      415
+    ]
+  },
+  "human_walk_1": {
+    "file": "human_walk_1.png",
+    "width": 235,
+    "height": 394,
+    "mask": true,
+    "anchor": "feet",
+    "bbox": [
+      632,
+      22,
+      745,
+      416
+    ]
+  },
+  "human_walk_2": {
+    "file": "human_walk_2.png",
+    "width": 235,
+    "height": 394,
+    "mask": true,
+    "anchor": "feet",
+    "bbox": [
+      1026,
+      28,
+      1261,
+      414
+    ]
+  },
+  "human_crawl_0": {
+    "file": "human_crawl_0.png",
+    "width": 447,
+    "height": 193,
+    "mask": true,
+    "anchor": "feet",
+    "bbox": [
+      31,
+      538,
+      478,
+      726
+    ]
+  },
+  "human_crawl_1": {
+    "file": "human_crawl_1.png",
+    "width": 447,
+    "height": 193,
+    "mask": true,
+    "anchor": "feet",
+    "bbox": [
+      530,
+      532,
+      859,
+      725
+    ]
+  },
+  "human_crawl_2": {
+    "file": "human_crawl_2.png",
+    "width": 447,
+    "height": 193,
+    "mask": true,
+    "anchor": "feet",
+    "bbox": [
+      935,
+      565,
+      1353,
+      727
+    ]
+  },
+  "human_drown_0": {
+    "file": "human_drown_0.png",
+    "width": 351,
+    "height": 367,
+    "mask": true,
+    "anchor": "center",
+    "bbox": [
+      112,
+      16,
+      337,
+      383
+    ]
+  },
+  "human_drown_1": {
+    "file": "human_drown_1.png",
+    "width": 351,
+    "height": 367,
+    "mask": true,
+    "anchor": "center",
+    "bbox": [
+      493,
+      28,
+      844,
+      369
+    ]
+  },
+  "human_drown_2": {
+    "file": "human_drown_2.png",
+    "width": 351,
+    "height": 367,
+    "mask": true,
+    "anchor": "center",
+    "bbox": [
+      1001,
+      34,
+      1291,
+      386
+    ]
+  },
+  "rescuer_stand": {
+    "file": "rescuer_stand.png",
+    "width": 130,
+    "height": 354,
+    "mask": true,
+    "anchor": "center",
+    "bbox": [
+      168,
+      398,
+      298,
+      752
+    ]
+  },
+  "rescuer_kneel": {
+    "file": "rescuer_kneel.png",
+    "width": 267,
+    "height": 303,
+    "mask": true,
+    "anchor": "center",
+    "bbox": [
+      562,
+      444,
+      829,
+      747
+    ]
+  },
+  "victim_trapped": {
+    "file": "victim_trapped.png",
+    "width": 388,
+    "height": 89,
+    "mask": true,
+    "anchor": "center",
+    "bbox": [
+      939,
+      529,
+      1327,
+      618
+    ]
+  },
+  "spearfisher_swim_0": {
+    "file": "spearfisher_swim_0.png",
+    "width": 750,
+    "height": 218,
+    "mask": false,
+    "anchor": "center",
+    "bbox": [
+      319,
+      34,
+      1060,
+      250
+    ]
+  },
+  "spearfisher_swim_1": {
+    "file": "spearfisher_swim_1.png",
+    "width": 750,
+    "height": 218,
+    "mask": false,
+    "anchor": "center",
+    "bbox": [
+      316,
+      273,
+      1066,
+      482
+    ]
+  },
+  "spearfisher_swim_2": {
+    "file": "spearfisher_swim_2.png",
+    "width": 750,
+    "height": 218,
+    "mask": false,
+    "anchor": "center",
+    "bbox": [
+      328,
+      520,
+      1066,
+      738
+    ]
+  },
+  "human_huddle": {
+    "file": "human_huddle.png",
+    "width": 497,
+    "height": 558,
+    "mask": true,
+    "anchor": "feet",
+    "bbox": [
+      155,
+      147,
+      583,
+      619
+    ]
+  },
+  "human_raise_hand": {
+    "file": "human_raise_hand.png",
+    "width": 497,
+    "height": 558,
+    "mask": true,
+    "anchor": "feet",
+    "bbox": [
+      766,
+      61,
+      1263,
+      619
+    ]
+  }
+}

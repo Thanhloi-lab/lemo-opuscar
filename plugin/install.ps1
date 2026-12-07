@@ -26,6 +26,24 @@ $PosixRepo = ($RepoRoot -replace "\\", "/")
 [System.IO.File]::WriteAllText((Join-Path $HOME ".lemo-opuscar-home"), "$PosixRepo`n", [System.Text.UTF8Encoding]::new($false))
 Write-Host "Recorded library home ($PosixRepo) -> $HOME\.lemo-opuscar-home"
 
+# Link repo-tracked custom styles (my-styles/) -> ~/lemo-my-styles for portable multi-machine sync
+$MyStylesSrc = Join-Path $RepoRoot "my-styles"
+$MyStylesDest = Join-Path $HOME "lemo-my-styles"
+if (Test-Path $MyStylesSrc) {
+  if (-not (Test-Path $MyStylesDest)) {
+    cmd /c mklink /J "$MyStylesDest" "$MyStylesSrc" | Out-Null
+    Write-Host "Linked custom styles junction: $MyStylesDest -> $MyStylesSrc"
+  } else {
+    $item = Get-Item -Force $MyStylesDest
+    if ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
+      Write-Host "Custom styles junction already present: $MyStylesDest"
+    } else {
+      Copy-Item -Recurse -Force (Join-Path $MyStylesSrc "*") $MyStylesDest
+      Write-Host "Synced repo my-styles/ -> existing folder $MyStylesDest"
+    }
+  }
+}
+
 function Find-GitBash {
   $gitCmd = Get-Command git -ErrorAction SilentlyContinue
   if ($gitCmd) {

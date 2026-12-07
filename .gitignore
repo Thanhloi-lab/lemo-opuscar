@@ -144,3 +144,5 @@ hardware.json
 **/.runtime/
 studio/__pycache__/
 plugin/__pycache__/
+my-styles/*/demo/out/
+my-styles/*/demo/stills/_tmp/

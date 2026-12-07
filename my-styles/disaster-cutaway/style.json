@@ -1,0 +1,29 @@
+{
+ "slug": "disaster-cutaway",
+ "en": "Disaster Cutaway Documentary",
+ "cn": "事故剖面纪实",
+ "based_on": "visual-investigation",
+ "borrows": [
+  "comic-history",
+  "shadow-puppet",
+  "flat-space-explainer"
+ ],
+ "category_en": "Instruments & Evidence",
+ "category_cn": "仪器实证",
+ "film": "Forty-Five Meters Below",
+ "film_cn": "地下四十五米",
+ "needs": [
+  "image-generation"
+ ],
+ "created": "2026-12-07",
+ "version": "2.0",
+ "line": "2D geological cutaway accident documentary powered by a reusable Shared Asset Bank (multi-frame diver/walker/crawler/drowning cycles + 10 modular rescue & expedition tools) with dynamic HSL wetsuit/prop recoloring, neon/polarity outlines, photographic rock cutaways, silt-out plumes, and volumetric flashlights (16:9 & 9:16).",
+ "line_cn": "配备共享素材库（潜水员/步行/爬行/溺水多帧循环 + 10种救援探险工具）的二维地质剖面事故纪实风格：支持代码实时换色与描边发光、真实岩层剖切、气室与泥沙羽流、体积手电光束（原生支持 16:9 与 9:16）。",
+ "uses": [
+  "Cave & diving accident documentaries",
+  "Drowning, hiking & mountain rescue reconstructions",
+  "Subterranean, mine & maritime incident explainers"
+ ],
+ "frame_sec": 4.0,
+ "dur": 12
+}

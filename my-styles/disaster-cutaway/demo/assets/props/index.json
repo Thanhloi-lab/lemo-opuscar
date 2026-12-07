@@ -1,0 +1,132 @@
+{
+  "oxygen_tank": {
+    "file": "oxygen_tank.png",
+    "width": 192,
+    "height": 339,
+    "mask": false,
+    "anchor": "none",
+    "bbox": [
+      78,
+      24,
+      270,
+      363
+    ]
+  },
+  "trekking_pole": {
+    "file": "trekking_pole.png",
+    "width": 84,
+    "height": 347,
+    "mask": false,
+    "anchor": "none",
+    "bbox": [
+      432,
+      20,
+      516,
+      367
+    ]
+  },
+  "backpack": {
+    "file": "backpack.png",
+    "width": 240,
+    "height": 319,
+    "mask": false,
+    "anchor": "none",
+    "bbox": [
+      636,
+      35,
+      876,
+      354
+    ]
+  },
+  "flashlight": {
+    "file": "flashlight.png",
+    "width": 338,
+    "height": 124,
+    "mask": false,
+    "anchor": "none",
+    "bbox": [
+      981,
+      130,
+      1319,
+      254
+    ]
+  },
+  "caving_helmet": {
+    "file": "caving_helmet.png",
+    "width": 275,
+    "height": 253,
+    "mask": false,
+    "anchor": "none",
+    "bbox": [
+      37,
+      459,
+      312,
+      712
+    ]
+  },
+  "shovel": {
+    "file": "shovel.png",
+    "width": 102,
+    "height": 344,
+    "mask": false,
+    "anchor": "none",
+    "bbox": [
+      402,
+      408,
+      504,
+      752
+    ]
+  },
+  "wheelbarrow": {
+    "file": "wheelbarrow.png",
+    "width": 366,
+    "height": 191,
+    "mask": false,
+    "anchor": "none",
+    "bbox": [
+      531,
+      491,
+      897,
+      682
+    ]
+  },
+  "stretcher": {
+    "file": "stretcher.png",
+    "width": 431,
+    "height": 85,
+    "mask": false,
+    "anchor": "none",
+    "bbox": [
+      932,
+      531,
+      1363,
+      616
+    ]
+  },
+  "speargun": {
+    "file": "speargun.png",
+    "width": 1219,
+    "height": 222,
+    "mask": false,
+    "anchor": "none",
+    "bbox": [
+      77,
+      115,
+      1296,
+      337
+    ]
+  },
+  "fish_robalo": {
+    "file": "fish_robalo.png",
+    "width": 1006,
+    "height": 364,
+    "mask": false,
+    "anchor": "none",
+    "bbox": [
+      185,
+      353,
+      1191,
+      717
+    ]
+  }
+}

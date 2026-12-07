@@ -1,0 +1,210 @@
+{
+  "version": "2.0",
+  "style": "disaster-cutaway",
+  "description": "Reusable Shared Asset Bank for Disaster Cutaway Documentary. Reuse existing actors/props via dynamic fill/outline/glow/hue recoloring; add new incident-specific assets here when needed so every future episode benefits.",
+  "textures": {
+    "darkSlate": "textures/rock_dark_slate.jpg",
+    "warmLimestone": "textures/rock_warm_limestone.jpg"
+  },
+  "characters": {
+    "diver_swim": {
+      "type": "cutout",
+      "mask": false,
+      "frames": [
+        "characters/diver_swim_0.png",
+        "characters/diver_swim_1.png",
+        "characters/diver_swim_2.png"
+      ],
+      "defaultFps": 5,
+      "pingPong": true,
+      "anchor": "center",
+      "sourceHueRange": [34, 72],
+      "lampAnchorNorm": [0.47, 0.08],
+      "regulatorAnchorNorm": [0.27, -0.05],
+      "notes": "Yellow wetsuit scuba diver 3-frame kick cycle. Pass targetHue (e.g. WETSUIT_HUES.blue / orange / red / green) to recolor only the wetsuit while preserving black tank, hood, mask, and skin."
+    },
+    "human_walk": {
+      "type": "silhouette_mask",
+      "mask": true,
+      "frames": [
+        "characters/human_walk_0.png",
+        "characters/human_walk_1.png",
+        "characters/human_walk_2.png"
+      ],
+      "defaultFps": 5,
+      "pingPong": true,
+      "anchor": "feet",
+      "notes": "3-frame human walking cycle (pure white RGBA mask). Recolor fillColor, outlineColor, outlinePx, and glowColor/glowBlur at runtime to create unlimited hikers, explorers, villagers, or rescuers."
+    },
+    "human_crawl": {
+      "type": "silhouette_mask",
+      "mask": true,
+      "frames": [
+        "characters/human_crawl_0.png",
+        "characters/human_crawl_1.png",
+        "characters/human_crawl_2.png"
+      ],
+      "defaultFps": 4,
+      "pingPong": true,
+      "anchor": "feet",
+      "notes": "3-frame cave/shaft crawling cycle (pure white RGBA mask). Rotate to match tunnel spine tangent and assign distinct neon outlines per explorer."
+    },
+    "human_drown": {
+      "type": "silhouette_mask",
+      "mask": true,
+      "frames": [
+        "characters/human_drown_0.png",
+        "characters/human_drown_1.png",
+        "characters/human_drown_2.png"
+      ],
+      "defaultFps": 4.5,
+      "pingPong": true,
+      "anchor": "center",
+      "notes": "3-frame frantic drowning / arm-flailing / waving-for-help cycle (pure white RGBA mask). Works in inverted white+black polarity or high-visibility neon alert outline."
+    },
+    "rescuer_stand": {
+      "type": "silhouette_mask",
+      "mask": true,
+      "frames": [
+        "characters/rescuer_stand.png"
+      ],
+      "defaultFps": 1,
+      "pingPong": false,
+      "anchor": "feet",
+      "notes": "Standing firefighter/cave rescuer with brimmed helmet. Enable reflectiveStripes: true + fillColor: '#000000' + outlineColor: '#FFFFFF' for high-contrast rescue look."
+    },
+    "rescuer_kneel": {
+      "type": "silhouette_mask",
+      "mask": true,
+      "frames": [
+        "characters/rescuer_kneel.png"
+      ],
+      "defaultFps": 1,
+      "pingPong": false,
+      "anchor": "feet",
+      "notes": "Kneeling firefighter/rescuer bracing or pulling rescue rope at ledge edge."
+    },
+    "victim_trapped": {
+      "type": "silhouette_mask",
+      "mask": true,
+      "frames": [
+        "characters/victim_trapped.png"
+      ],
+      "defaultFps": 1,
+      "pingPong": false,
+      "anchor": "center",
+      "notes": "Prone trapped cave victim wedged straight inside narrow constriction. Rotate to squeeze angle; default white fill + black outline polarity."
+    },
+    "spearfisher_swim": {
+      "type": "cutout",
+      "mask": false,
+      "frames": [
+        "characters/spearfisher_swim_0.png",
+        "characters/spearfisher_swim_1.png",
+        "characters/spearfisher_swim_2.png"
+      ],
+      "defaultFps": 4.5,
+      "pingPong": true,
+      "anchor": "center",
+      "sourceHueRange": [34, 72],
+      "lampAnchorNorm": [0.47, 0.08],
+      "notes": "Barefoot spearfisher/freediver 3-frame flutter-kick cycle (no fins, no back scuba tank, handheld matte black flashlight). Recolor bright yellow rashguard & shorts via targetHue while keeping skin and mask untouched."
+    },
+    "human_huddle": {
+      "type": "silhouette_mask",
+      "mask": true,
+      "frames": [
+        "characters/human_huddle.png"
+      ],
+      "defaultFps": 1,
+      "pingPong": false,
+      "anchor": "feet",
+      "notes": "Seated barefoot survivor crouched/huddled tightly with arms wrapped around knees in side profile facing right (pass flipX: true to face left). Pure white RGBA mask with crisp internal contour breaks."
+    },
+    "human_raise_hand": {
+      "type": "silhouette_mask",
+      "mask": true,
+      "frames": [
+        "characters/human_raise_hand.png"
+      ],
+      "defaultFps": 1,
+      "pingPong": false,
+      "anchor": "feet",
+      "notes": "Seated barefoot survivor looking up and raising hand toward rescue light in side profile facing right (pass flipX: true to face left). Pure white RGBA mask."
+    }
+  },
+  "props": {
+    "oxygen_tank": {
+      "file": "props/oxygen_tank.png",
+      "anchor": "center",
+      "sourceHueRange": [34, 72],
+      "notes": "Scuba cylinder with gauge & harness; recolor tank body via targetHue or highlight low-air with pulsing red outlineColor."
+    },
+    "trekking_pole": {
+      "file": "props/trekking_pole.png",
+      "anchor": "feet",
+      "sourceHueRange": [165, 225],
+      "notes": "Hiking trekking pole; recolor shaft via targetHue or outlineColor."
+    },
+    "backpack": {
+      "file": "props/backpack.png",
+      "anchor": "center",
+      "sourceHueRange": [350, 38],
+      "notes": "Expedition hiking/caving pack; recolor fabric via targetHue (source orange-red)."
+    },
+    "flashlight": {
+      "file": "props/flashlight.png",
+      "anchor": "center",
+      "sourceHueRange": [34, 72],
+      "notes": "Waterproof diving/caving torch pointing right; recolor body via targetHue."
+    },
+    "caving_helmet": {
+      "file": "props/caving_helmet.png",
+      "anchor": "center",
+      "sourceHueRange": [34, 72],
+      "notes": "Caving/rescue hard helmet with mounted LED headlamp; recolor shell via targetHue."
+    },
+    "shovel": {
+      "file": "props/shovel.png",
+      "anchor": "feet",
+      "sourceHueRange": [12, 48],
+      "notes": "Excavation shovel; tint handle or add colored owner outlineColor."
+    },
+    "wheelbarrow": {
+      "file": "props/wheelbarrow.png",
+      "anchor": "feet",
+      "sourceHueRange": [342, 22],
+      "notes": "Construction/mining wheelbarrow; recolor tray via targetHue."
+    },
+    "stretcher": {
+      "file": "props/stretcher.png",
+      "anchor": "center",
+      "sourceHueRange": [8, 42],
+      "notes": "Stokes basket rescue stretcher; recolor shell via targetHue."
+    },
+    "boat_red": {
+      "file": "props/boat_red.png",
+      "anchor": "center",
+      "sourceHueRange": [342, 22],
+      "notes": "Inflatable rescue zodiac boat; recolor hull via targetHue (red -> orange/yellow/grey)."
+    },
+    "catfish_giant": {
+      "file": "props/catfish_giant.png",
+      "anchor": "center",
+      "sourceHueRange": [0, 360],
+      "notes": "Giant freshwater catfish side-profile cutout."
+    },
+    "speargun": {
+      "file": "props/speargun.png",
+      "anchor": "center",
+      "sourceHueRange": [34, 72],
+      "notes": "Underwater spearfishing harpoon gun pointing right; yellow barrel recolorable via targetHue while black grip/bands and steel shaft stay neutral."
+    },
+    "fish_robalo": {
+      "file": "props/fish_robalo.png",
+      "anchor": "center",
+      "sourceHueRange": [180, 230],
+      "notes": "Common snook (robalo / Centropomus undecimalis) side-profile cutout swimming right with distinctive black lateral stripe."
+    }
+  }
+}

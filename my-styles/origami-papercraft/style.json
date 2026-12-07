@@ -1,0 +1,27 @@
+{
+ "slug": "origami-papercraft",
+ "en": "Origami Papercraft Diorama",
+ "cn": "折纸立体模型",
+ "category_en": "3D & Miniature",
+ "category_cn": "立体微缩",
+ "film": "Lantern Harbor at Dawn",
+ "film_cn": "晨港折纸",
+ "by": {
+  "name": "xikhar/papercraft",
+  "url": "https://github.com/xikhar/papercraft"
+ },
+ "line": "Inside-the-world origami pop-up diorama: fibrous matte cardstock pieces fold up on hinges from a continuous printed ground under low side-lit PCSS shadows, tilt-shift macro depth, and sparse paper foley.",
+ "line_cn": "置身其中的折纸立体书微缩世界：带真实纸厚与切边的高纤维哑光卡纸模型从连续印刷地面折起，配柔和着色投影、移轴微距景深与克制的纸张拟音。",
+ "uses": [
+  "Worldbuilding & explainers",
+  "Product & brand dioramas",
+  "Vertical Reels & Shorts"
+ ],
+ "frame_sec": 6.0,
+ "dur": 12,
+ "based_on": "paper-popup",
+ "borrows": [
+  "tilt-shift"
+ ],
+ "created": "2026-12-07"
+}

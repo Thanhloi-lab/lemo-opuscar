@@ -1,0 +1,46 @@
+{
+  "diver_yellow": {
+    "file": "diver_yellow.png",
+    "width": 1066,
+    "height": 292,
+    "bbox": [
+      135,
+      62,
+      1201,
+      354
+    ]
+  },
+  "diver_blue": {
+    "file": "diver_blue.png",
+    "width": 942,
+    "height": 284,
+    "bbox": [
+      177,
+      420,
+      1119,
+      704
+    ]
+  },
+  "boat_red": {
+    "file": "boat_red.png",
+    "width": 610,
+    "height": 152,
+    "bbox": [
+      52,
+      308,
+      662,
+      460
+    ]
+  },
+  "catfish_giant": {
+    "file": "catfish_giant.png",
+    "width": 572,
+    "height": 222,
+    "bbox": [
+      752,
+      273,
+      1324,
+      495
+    ]
+  }
+}

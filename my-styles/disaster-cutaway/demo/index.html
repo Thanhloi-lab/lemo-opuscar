@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Disaster Cutaway Documentary — Shared Asset Kit Showcase</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #0b0e14;
+      overflow: hidden;
+    }
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <script type="module">
+    import { loadSharedAssetBank, renderCutawayShowcase } from './disaster_engine.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const scene = params.get('scene') || 'flooded';
+    const overlay = params.get('overlay') !== '0';
+
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+
+    function syncSize() {
+      const w = Math.max(2, window.innerWidth || 1920);
+      const h = Math.max(2, window.innerHeight || 1080);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      return { W: w, H: h };
+    }
+
+    window.DUR = 12.0;
+    window.DURATION = 12.0;
+    window.EV = [
+      { t: 0.4, type: 'drip' },
+      { t: 1.6, type: 'regulator_exhale' },
+      { t: 4.0, type: 'silt_out' },
+      { t: 7.2, type: 'regulator_exhale' },
+    ];
+    window.TEXTS = () => [];
+    window.READY = false;
+
+    let bank = null;
+
+    function render(t) {
+      const { W, H } = syncSize();
+      const clampedT = Math.max(0, Math.min(window.DUR, Number(t) || 0));
+      renderCutawayShowcase(ctx, W, H, clampedT, bank, { scene, overlay });
+    }
+    window.render = render;
+
+    (async () => {
+      try {
+        await document.fonts.ready;
+      } catch (_) {}
+      bank = await loadSharedAssetBank('./assets');
+      render(4.0);
+      window.READY = true;
+    })();
+  </script>
+</body>
+</html>
