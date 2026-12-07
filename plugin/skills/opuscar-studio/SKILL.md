@@ -15,7 +15,7 @@ Follow `<workspace>/AGENTS.md` (if present) and `$LIB/{AGENTS,DIRECTOR,TECHNIQUE
    "$LIB/.venv/bin/python" "$LIB/studio/init_workspace.py" "<workspace_dir>" [--logos "<logos_dir>"]
    ```
    This scans the current machine's CPU/GPU/FFmpeg/WebGL (`hardware.json`) and generates `AGENTS.md`, `README.md`, `.gitignore`, and `assets/logos/`.
-3. **Subagent registration:** Check if `opuscar-script-reviewer`, `opuscar-fact-checker`, `opuscar-style-advisor`, `opuscar-video-qa`, and `opuscar-cross-reviewer` appear in your active subagent list. If not, read their `.md` files from `$LIB/plugin/agents/` (or the installed plugin's `agents/` folder) and register them with `define_subagent` (`EnableWriteTools: true` only for `opuscar-style-advisor`) before calling `invoke_subagent`. Never use `scene-flow` subagents for Lemo-Opuscar films.
+3. **Subagent registration:** Check if `opuscar-script-reviewer`, `opuscar-fact-checker`, `opuscar-style-advisor`, `opuscar-visual-reviewer`, `opuscar-video-qa`, and `opuscar-cross-reviewer` appear in your active subagent list. If not, read their `.md` files from `$LIB/plugin/agents/` (or the installed plugin's `agents/` folder) and register them with `define_subagent` (`EnableWriteTools: true` only for `opuscar-style-advisor`) before calling `invoke_subagent`. Never use `scene-flow` subagents for Lemo-Opuscar films.
 
 ---
 
@@ -56,7 +56,7 @@ Follow `<workspace>/AGENTS.md` (if present) and `$LIB/{AGENTS,DIRECTOR,TECHNIQUE
 1. Read `STYLE.md` of the chosen style (`~/lemo-my-styles/<style>/STYLE.md` or `$LIB/styles/<style>/STYLE.md`).
 2. Write `TREATMENT.md` (per film or per part) **before** opening `DEMO.md` or demo source (Edit & Documentary exception applies).
 3. Fetch demo source on demand if needed (`sh <setup.sh> demo <style_slug>`).
-4. Build initial `index.html` using `/core/lib.js` + `./.runtime/overlay.js` (`initOverlay()`), render 3+ style frames via `node core/render/still.mjs`, inspect with `read_file`.
+4. Build initial `index.html` using `/core/lib.js` + `./.runtime/overlay.js` (`initOverlay()`), render 3+ style frames via `node core/render/still.mjs`, inspect with `read_file`. For Hybrid `✦` or multiplane Limited Animation scenes, run `opuscar-visual-reviewer` at **Gate A** (cutouts/occluders/alpha plates) and **Gate B** (composite stills) and require `VERDICT: PASS` before full video rendering.
 5. **CHECKPOINT 3 / Gate 3:**
    - **If `interactive`:** Show rendered style frames in an Artifact and wait for user approval.
    - **If `autonomous-cross-model`:** Submit `TREATMENT.md` + rendered frames to `@cross-reviewer` (Gate 3). Fix if `REVISE` (max `review.max_auto_revisions = 2` rounds), log to `REVIEW_LOG.md`, and escalate to user only on `ESCALATE`.

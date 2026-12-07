@@ -27,17 +27,18 @@ Unlike `cel-anime-80s` (late-80s rainy neon night + CRT playback), `pastoral-cel
 
 ```text
 styles/pastoral-cel-anime/
-  style.json          style metadata for styleboard/catalog.json & studio/style_sheet.py
-  STYLE.md            style invariants (11 sections)
-  CHANGES.md          diff matrix vs cel-anime-80s
-  HYBRID_GUIDE.md     optional ✦ image-generation compositing guide
-  DEMO.md             this reference note
-  poster.jpg          vertical 1080×1920 style frame poster
+  style.json             style metadata for styleboard/catalog.json & studio/style_sheet.py
+  STYLE.md               style invariants & Limited Animation rules (12 sections)
+  CHANGES.md             diff matrix vs cel-anime-80s & Limited Animation upgrade log
+  HYBRID_GUIDE.md        optional ✦ 5-layer multiplane & visual QA compositing guide
+  DEMO.md                this reference note
+  poster.jpg             vertical 1080×1920 style frame poster
   demo/
-    pastoral_engine.js  reusable pure-code + hybrid Canvas2D engine (renderPastoralScene)
-    index.html          standalone 9:16 page (?mode=base, ?hybrid=1)
-    build.sh            renders poster.jpg, styleframe.jpg, and alt_vs_base.jpg
-    CREDITS             open-font and procedural-code credits
+    pastoral_engine.js      reusable pure-code + hybrid Canvas2D engine (renderPastoralScene)
+    limited_anim_engine.js  reusable 5-layer multiplane & 24/12/8 fps Limited Animation primitives
+    index.html              standalone 9:16 page (?mode=base, ?hybrid=1)
+    build.sh                renders poster.jpg, styleframe.jpg, and alt_vs_base.jpg
+    CREDITS                 open-font and procedural-code credits
     stills/
       styleframe.jpg
       alt_vs_base.jpg

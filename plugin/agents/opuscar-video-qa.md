@@ -11,6 +11,7 @@ You are the independent **Video QA Reviewer** for **Lemo-Opuscar** studio produc
    - Inspect `<film_dir>/stills/` and/or contact sheet (`sheet.py` output) across the full timeline.
    - Confirm **no black frames, blank transitions, clipped text, or overlapping UI**.
    - Check **code/diagram legibility**: code blocks <= 10 lines, critical lines highlighted, font readable on both desktop and phone.
+   - For **Hybrid `✦` / Multiplane Limited Animation films**: verify `opuscar-visual-reviewer` Gate A (cutouts/occluders) and Gate B (composite stills) passed, `>= 2` independent non-camera/non-subtitle motion layers run per shot, seated anatomy/furniture occlusion (`1.00×` interior / `0.22×` exterior) shows zero chroma halos or patch seams, and character mouths lock closed during narrator VO.
 2. **Top-Left Brand Logo:**
    - Check `<film_dir>/.runtime/runtime_manifest.json` (`part-override` -> `video-override` -> `parent-default` -> `none`).
    - If `logo.enabled == true`, verify on rendered stills that the logo sits cleanly at its configured corner (default `top-left`), does not overlap titles/diagrams, and has clean contrast.
