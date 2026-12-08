@@ -1,15 +1,17 @@
 /**
- * Disaster Cutaway Documentary — Production Canvas 2D Cutaway Engine (v2.0)
+ * Disaster Cutaway Documentary — Production Canvas 2D Cutaway Engine (v2.1)
  * Style: ~/lemo-my-styles/disaster-cutaway/
  *
  * Driven by the Shared Asset Bank (`asset_kit.js` + `assets/catalog.json`):
- *   - Reusable photographic rock textures (dark slate & warm limestone)
+ *   - Reusable photographic rock textures (dark slate & warm limestone) + world-space zoom lock
  *   - Multi-frame minimal-motion character cycles (diver_swim, human_walk,
  *     human_crawl, human_drown, rescuer_stand, rescuer_kneel, victim_trapped)
  *   - Shared modular tools/props (oxygen_tank, trekking_pole, backpack,
  *     flashlight, caving_helmet, shovel, wheelbarrow, stretcher, boat_red, catfish_giant)
  *   - Dynamic per-actor recoloring (fill/outline/neon/reflective stripes on masks;
  *     selective HSL hue-shifting + colored owner/alert outlines on full-color cutouts)
+ *   - Documentary storytelling helpers: drawCastDossierCard, drawRealEvidencePlate,
+ *     and drawTimeRewindStamp (rights-cleared archival inserts & climax-first rewind)
  *   - Responsive 16:9 (1920x1080) & 9:16 (1080x1920) framing
  */
 
@@ -660,6 +662,635 @@ export function drawDocOverlay(ctx, W, H, opts = {}) {
     ctx.textBaseline = 'middle';
     const startY = cy - ((lines.length - 1) * lineH) * 0.5;
     for (let i = 0; i < lines.length; i++) ctx.fillText(lines[i], cx, startY + i * lineH);
+  }
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------------------
+// Documentary Storytelling Helpers: Archival Cast Dossiers, Real-Site Evidence
+// Plates & Climax-First Time-Rewind Stamps (v2.1)
+// ---------------------------------------------------------------------------
+function drawCoverImage(ctx, img, x, y, w, h, opts = {}) {
+  const { focusX = 0.5, focusY = 0.5, zoom = 1.0, filter = '' } = opts;
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  if (!iw || !ih) return { dx: x, dy: y, dw: w, dh: h };
+
+  const safeZoom = Math.max(1.0, zoom);
+  const scale = Math.max(w / iw, h / ih) * safeZoom;
+  const dw = iw * scale;
+  const dh = ih * scale;
+  const dx = x + (w - dw) * clamp(focusX, 0, 1);
+  const dy = y + (h - dh) * clamp(focusY, 0, 1);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+  if (filter) ctx.filter = filter;
+  ctx.drawImage(img, dx, dy, dw, dh);
+  ctx.restore();
+
+  return { dx, dy, dw, dh };
+}
+
+/**
+ * Draw a forensic Cast Dossier Card (real rights-cleared portrait of a rescuer,
+ * specialist diver, doctor, or key figure) linked by accent color—and optional
+ * leader line—to their color-coded cutaway actor.
+ *
+ * Safe-zone aware for both 16:9 and 9:16 (clears top-left brand logo & bottom
+ * karaoke subtitles). Returns silently if `photoImg` is missing/unloaded so
+ * episodes never show ugly empty "no photo" placeholder boxes.
+ */
+export function drawCastDossierCard(ctx, W, H, photoImg, opts = {}) {
+  if (!photoImg || !(photoImg.naturalWidth || photoImg.width)) return;
+  const {
+    progress = 1,
+    side = 'auto',
+    accentColor = '#38bdf8',
+    tag = 'HỒ SƠ NHÂN VẬT',
+    name = '',
+    role = '',
+    origin = '',
+    facts = [],
+    credit = '',
+    anchorX = null,
+    anchorY = null,
+    dimBackdrop = 0,
+    focusX = 0.5,
+    focusY = 0.22,
+    zoom = 1.02,
+    isVertical = H > W,
+  } = opts;
+
+  const resolvedSide =
+    side === 'auto'
+      ? anchorX !== null && anchorX > W * 0.5
+        ? 'left'
+        : 'right'
+      : side;
+
+  const p = clamp(progress, 0, 1);
+  if (p <= 0.005) return;
+  const ease = 1 - Math.pow(1 - p, 3);
+
+  ctx.save();
+  if (dimBackdrop > 0) {
+    ctx.fillStyle = `rgba(5, 8, 13, ${clamp(dimBackdrop, 0, 0.7) * ease})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  let cx, cy, cw, ch;
+  if (!isVertical) {
+    cw = Math.round(W * 0.235); // ~450px on 1920
+    const pad = 22;
+    const photoH = Math.round(cw * 0.82);
+
+    ctx.font = '700 26px "Be Vietnam Pro", "Segoe UI", sans-serif';
+    const nameLines = name ? wrapText(ctx, name, cw - pad * 2) : [];
+    ctx.font = '600 18px "Be Vietnam Pro", "Segoe UI", sans-serif';
+    const roleLines = role ? wrapText(ctx, role, cw - pad * 2) : [];
+    ctx.font = '500 16px "IBM Plex Mono", "Consolas", monospace';
+    const originLines = origin ? wrapText(ctx, origin, cw - pad * 2) : [];
+    ctx.font = '500 17px "Be Vietnam Pro", "Segoe UI", sans-serif';
+    const factWrapped = [];
+    for (const f of facts.slice(0, 2)) {
+      factWrapped.push(wrapText(ctx, `• ${f}`, cw - pad * 2));
+    }
+
+    let textH = 0;
+    textH += nameLines.length * 31 + (nameLines.length ? 4 : 0);
+    textH += roleLines.length * 23 + (roleLines.length ? 6 : 0);
+    textH += originLines.length * 21 + (originLines.length ? 8 : 0);
+    for (const fl of factWrapped) textH += fl.length * 22 + 4;
+    if (credit) textH += 26;
+
+    const maxCardH = Math.round(H * 0.66);
+    const maxPhotoH = Math.min(Math.round(cw * 0.72), maxCardH - (44 + 22 + textH + 18));
+    const actualPhotoH = Math.max(150, maxPhotoH);
+    ch = Math.min(maxCardH, 44 + actualPhotoH + 22 + textH + 18);
+    const slideOffset = (1 - ease) * 36 * (resolvedSide === 'left' ? -1 : 1);
+    cx = (resolvedSide === 'left' ? Math.round(W * 0.032) : W - Math.round(W * 0.032) - cw) + slideOffset;
+    // Clear top-left logo when on left, and keep bottom well above karaoke zone (y <= 82%)
+    cy = Math.min(Math.round(H * 0.135), Math.round(H * 0.80) - ch);
+    if (cy < 110) cy = 110;
+
+    // Optional color-coded leader line linking card to cutaway actor
+    if (anchorX !== null && anchorY !== null) {
+      const startX = resolvedSide === 'left' ? cx + cw : cx;
+      const startY = cy + Math.min(ch * 0.36, actualPhotoH * 0.55);
+      const midX = lerp(startX, anchorX, 0.45);
+      ctx.save();
+      ctx.globalAlpha = 0.88 * ease;
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.lineTo(midX, startY);
+      ctx.lineTo(anchorX, anchorY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = accentColor;
+      ctx.shadowColor = accentColor;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(anchorX, anchorY, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.globalAlpha = ease;
+    // Card base
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 10;
+    ctx.fillStyle = 'rgba(10, 15, 24, 0.93)';
+    roundRect(ctx, cx, cy, cw, ch, 12);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.30)';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, cx, cy, cw, ch, 12);
+    ctx.stroke();
+
+    // Accent bar on top edge matching actor's cutaway color
+    ctx.save();
+    roundRect(ctx, cx, cy, cw, ch, 12);
+    ctx.clip();
+    ctx.fillStyle = accentColor;
+    ctx.fillRect(cx, cy, cw, 5);
+
+    // Header tag
+    ctx.font = '700 13px "IBM Plex Mono", "Consolas", monospace';
+    ctx.fillStyle = accentColor;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tag.toUpperCase(), cx + pad, cy + 25);
+
+    // Portrait box
+    const px = cx + pad;
+    const py = cy + 44;
+    const pw = cw - pad * 2;
+    ctx.save();
+    roundRect(ctx, px, py, pw, actualPhotoH, 8);
+    ctx.clip();
+    drawCoverImage(ctx, photoImg, px, py, pw, actualPhotoH, {
+      focusX,
+      focusY,
+      zoom,
+      filter: 'contrast(1.06) saturate(0.88)',
+    });
+    const imgVig = ctx.createLinearGradient(0, py + actualPhotoH * 0.62, 0, py + actualPhotoH);
+    imgVig.addColorStop(0, 'rgba(10, 15, 24, 0)');
+    imgVig.addColorStop(1, 'rgba(10, 15, 24, 0.55)');
+    ctx.fillStyle = imgVig;
+    ctx.fillRect(px, py, pw, actualPhotoH);
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.22)';
+    ctx.lineWidth = 1.2;
+    roundRect(ctx, px, py, pw, actualPhotoH, 8);
+    ctx.stroke();
+
+    // Text body
+    let ty = py + actualPhotoH + 22;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    if (nameLines.length) {
+      ctx.font = '800 25px "Be Vietnam Pro", "Segoe UI", sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      for (const l of nameLines) {
+        ctx.fillText(l, cx + pad, ty);
+        ty += 31;
+      }
+      ty += 4;
+    }
+    if (roleLines.length) {
+      ctx.font = '600 17px "Be Vietnam Pro", "Segoe UI", sans-serif';
+      ctx.fillStyle = accentColor;
+      for (const l of roleLines) {
+        ctx.fillText(l, cx + pad, ty);
+        ty += 23;
+      }
+      ty += 6;
+    }
+    if (originLines.length) {
+      ctx.font = '500 15px "IBM Plex Mono", "Consolas", monospace';
+      ctx.fillStyle = '#cbd5e1';
+      for (const l of originLines) {
+        ctx.fillText(l, cx + pad, ty);
+        ty += 21;
+      }
+      ty += 8;
+    }
+    if (factWrapped.length) {
+      ctx.font = '500 16px "Be Vietnam Pro", "Segoe UI", sans-serif';
+      ctx.fillStyle = '#e2e8f0';
+      for (const fl of factWrapped) {
+        for (const l of fl) {
+          if (ty + 22 > cy + ch - (credit ? 30 : 12)) break;
+          ctx.fillText(l, cx + pad, ty);
+          ty += 22;
+        }
+        ty += 4;
+      }
+    }
+    if (credit) {
+      ctx.font = '500 12px "IBM Plex Mono", "Consolas", monospace';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.82)';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(`ẢNH TƯ LIỆU · ${credit}`, cx + pad, cy + ch - 12);
+    }
+    ctx.restore();
+  } else {
+    // 9:16 VERTICAL: sleek horizontal dossier banner in top safe band (11.5% -> 29% Y)
+    cw = Math.round(W * 0.90);
+    ch = Math.round(H * 0.175); // ~336px on 1920
+    cx = Math.round((W - cw) * 0.5);
+    cy = Math.round(H * 0.115) - (1 - ease) * 28;
+    const pad = 20;
+    const pw = Math.round(ch * 0.72);
+    const ph = ch - pad * 2 - 14;
+    const px = cx + pad;
+    const py = cy + pad + 10;
+
+    if (anchorX !== null && anchorY !== null) {
+      const startX = clamp(anchorX, cx + 40, cx + cw - 40);
+      const startY = cy + ch;
+      ctx.save();
+      ctx.globalAlpha = 0.88 * ease;
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.lineTo(anchorX, anchorY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = accentColor;
+      ctx.beginPath();
+      ctx.arc(anchorX, anchorY, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.globalAlpha = ease;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.74)';
+    ctx.shadowBlur = 26;
+    ctx.fillStyle = 'rgba(10, 15, 24, 0.93)';
+    roundRect(ctx, cx, cy, cw, ch, 14);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.30)';
+    ctx.lineWidth = 1.6;
+    roundRect(ctx, cx, cy, cw, ch, 14);
+    ctx.stroke();
+
+    ctx.save();
+    roundRect(ctx, cx, cy, cw, ch, 14);
+    ctx.clip();
+    ctx.fillStyle = accentColor;
+    ctx.fillRect(cx, cy, cw, 6);
+
+    // Left portrait
+    ctx.save();
+    roundRect(ctx, px, py, pw, ph, 9);
+    ctx.clip();
+    drawCoverImage(ctx, photoImg, px, py, pw, ph, {
+      focusX,
+      focusY,
+      zoom,
+      filter: 'contrast(1.06) saturate(0.88)',
+    });
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.24)';
+    ctx.lineWidth = 1.2;
+    roundRect(ctx, px, py, pw, ph, 9);
+    ctx.stroke();
+
+    // Right text stack
+    const tx = px + pw + 22;
+    const tw = cx + cw - tx - pad;
+    let ty = py + 2;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.font = '700 15px "IBM Plex Mono", "Consolas", monospace';
+    ctx.fillStyle = accentColor;
+    ctx.fillText(tag.toUpperCase(), tx, ty);
+    ty += 24;
+
+    if (name) {
+      ctx.font = '800 30px "Be Vietnam Pro", "Segoe UI", sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      for (const l of wrapText(ctx, name, tw).slice(0, 2)) {
+        ctx.fillText(l, tx, ty);
+        ty += 35;
+      }
+    }
+    if (role) {
+      ctx.font = '600 20px "Be Vietnam Pro", "Segoe UI", sans-serif';
+      ctx.fillStyle = accentColor;
+      for (const l of wrapText(ctx, role, tw).slice(0, 2)) {
+        ctx.fillText(l, tx, ty);
+        ty += 26;
+      }
+    }
+    if (origin) {
+      ctx.font = '500 17px "IBM Plex Mono", "Consolas", monospace';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(wrapText(ctx, origin, tw)[0] || origin, tx, ty + 2);
+      ty += 26;
+    }
+    if (facts.length) {
+      ctx.font = '500 18px "Be Vietnam Pro", "Segoe UI", sans-serif';
+      ctx.fillStyle = '#e2e8f0';
+      for (const f of facts.slice(0, 2)) {
+        for (const l of wrapText(ctx, `• ${f}`, tw)) {
+          if (ty + 22 > cy + ch - 30) break;
+          ctx.fillText(l, tx, ty);
+          ty += 24;
+        }
+      }
+    }
+    if (credit) {
+      ctx.font = '500 14px "IBM Plex Mono", "Consolas", monospace';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.84)';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(`ẢNH TƯ LIỆU · ${credit}`, tx, cy + ch - 12);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+/**
+ * Draw a Real-Site / Hazard Evidence Photo Plate over a dimmed cutaway backdrop
+ * (e.g., an actual photo of a 38 cm cave squeeze or flooded entrance) with gentle
+ * documentary zoom (<= 1.06x), honest `ẢNH THỰC TẾ` source badge, optional
+ * measurement/hazard callout ring, and strict logo/subtitle safe-zone clearance.
+ */
+export function drawRealEvidencePlate(ctx, W, H, photoImg, opts = {}) {
+  if (!photoImg || !(photoImg.naturalWidth || photoImg.width)) return;
+  const {
+    progress = 1,
+    zoom = 1.03,
+    focusX = 0.5,
+    focusY = 0.5,
+    tag = 'ẢNH THỰC TẾ',
+    credit = '',
+    caption = '',
+    dimBackdrop = 0.78,
+    accentColor = '#ff4d4f',
+    callout = null, // { nx, ny, r, label, sublabel } in normalized [0..1] photo coords
+    isVertical = H > W,
+  } = opts;
+
+  const p = clamp(progress, 0, 1);
+  if (p <= 0.005) return;
+  const ease = 1 - Math.pow(1 - p, 3);
+
+  ctx.save();
+  if (dimBackdrop > 0) {
+    ctx.fillStyle = `rgba(5, 8, 13, ${clamp(dimBackdrop, 0, 0.92) * ease})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  const plateW = Math.round(W * (isVertical ? 0.90 : 0.74));
+  const plateH = Math.round(H * (isVertical ? 0.50 : 0.675));
+  const px = Math.round((W - plateW) * 0.5);
+  const py = Math.round(H * (isVertical ? 0.165 : 0.095)) + Math.round((1 - ease) * 14);
+  const footerH = caption ? (isVertical ? 66 : 56) : 0;
+  const imgH = plateH - footerH;
+
+  ctx.globalAlpha = ease;
+
+  // Outer drop shadow & plate container
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.82)';
+  ctx.shadowBlur = 34;
+  ctx.shadowOffsetY = 12;
+  ctx.fillStyle = '#0a0f18';
+  roundRect(ctx, px, py, plateW, plateH, 12);
+  ctx.fill();
+  ctx.restore();
+
+  // Clipped interior
+  ctx.save();
+  roundRect(ctx, px, py, plateW, plateH, 12);
+  ctx.clip();
+
+  const imgBox = drawCoverImage(ctx, photoImg, px, py, plateW, imgH, {
+    focusX,
+    focusY,
+    zoom: clamp(zoom, 1.0, 1.12),
+    filter: 'contrast(1.06) saturate(0.92)',
+  });
+
+  // Top & bottom subtle gradient bands inside photo for badge legibility
+  const topGrad = ctx.createLinearGradient(0, py, 0, py + 76);
+  topGrad.addColorStop(0, 'rgba(6, 9, 14, 0.72)');
+  topGrad.addColorStop(1, 'rgba(6, 9, 14, 0)');
+  ctx.fillStyle = topGrad;
+  ctx.fillRect(px, py, plateW, 76);
+
+  // Top-left `ẢNH THỰC TẾ` chip
+  const badgeFs = isVertical ? 19 : 17;
+  ctx.font = `700 ${badgeFs}px "IBM Plex Mono", "Consolas", monospace`;
+  const tagText = tag.toUpperCase();
+  const tagW = ctx.measureText(tagText).width + 38;
+  const bx = px + 18;
+  const by = py + 16;
+  const bh = badgeFs + 16;
+  ctx.fillStyle = 'rgba(9, 13, 20, 0.86)';
+  roundRect(ctx, bx, by, tagW, bh, 6);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(226, 232, 240, 0.25)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.fillStyle = accentColor;
+  ctx.beginPath();
+  ctx.arc(bx + 15, by + bh * 0.5, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f8fafc';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(tagText, bx + 26, by + bh * 0.52);
+
+  // Top-right credit tag
+  if (credit) {
+    const credFs = isVertical ? 16 : 14;
+    ctx.font = `500 ${credFs}px "IBM Plex Mono", "Consolas", monospace`;
+    const credText = credit;
+    const cw2 = ctx.measureText(credText).width + 22;
+    const crx = px + plateW - 18 - cw2;
+    ctx.fillStyle = 'rgba(9, 13, 20, 0.78)';
+    roundRect(ctx, crx, by, cw2, bh, 6);
+    ctx.fill();
+    ctx.fillStyle = '#cbd5e1';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(credText, crx + 11, by + bh * 0.52);
+  }
+
+  // Optional glowing hazard / dimension callout ring mapped in photo coordinates
+  if (callout && typeof callout.nx === 'number' && typeof callout.ny === 'number') {
+    const cx = imgBox.dx + callout.nx * imgBox.dw;
+    const cy = imgBox.dy + callout.ny * imgBox.dh;
+    const r = (callout.r || 0.08) * Math.min(plateW, imgH);
+
+    ctx.save();
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 3.2;
+    ctx.shadowColor = accentColor;
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (callout.label) {
+      const goRight = cx < px + plateW * 0.55;
+      const lx = cx + (goRight ? r + 26 : -(r + 26));
+      const ly = clamp(cy - r * 0.35, py + 76, py + imgH - 64);
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      ctx.moveTo(cx + (goRight ? r : -r), cy);
+      ctx.lineTo(lx, ly);
+      ctx.stroke();
+
+      const lfs = isVertical ? 24 : 22;
+      ctx.font = `800 ${lfs}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+      const lw = ctx.measureText(callout.label).width;
+      const sfs = isVertical ? 16 : 15;
+      ctx.font = `600 ${sfs}px "IBM Plex Mono", "Consolas", monospace`;
+      const sw = callout.sublabel ? ctx.measureText(callout.sublabel).width : 0;
+      const boxW = Math.max(lw, sw) + 26;
+      const boxH = callout.sublabel ? lfs + sfs + 24 : lfs + 18;
+      const boxX = clamp(goRight ? lx : lx - boxW, px + 16, px + plateW - boxW - 16);
+      const boxY = clamp(ly - boxH * 0.5, py + 68, py + imgH - boxH - 16);
+
+      ctx.fillStyle = 'rgba(9, 13, 20, 0.90)';
+      roundRect(ctx, boxX, boxY, boxW, boxH, 7);
+      ctx.fill();
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.font = `800 ${lfs}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(callout.label, boxX + 13, boxY + 9);
+      if (callout.sublabel) {
+        ctx.font = `600 ${sfs}px "IBM Plex Mono", "Consolas", monospace`;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(callout.sublabel, boxX + 13, boxY + 13 + lfs);
+      }
+    }
+    ctx.restore();
+  }
+
+  // Optional caption footer integrated cleanly inside the plate
+  if (caption) {
+    ctx.fillStyle = 'rgba(11, 16, 26, 0.96)';
+    ctx.fillRect(px, py + imgH, plateW, footerH);
+    ctx.fillStyle = accentColor;
+    ctx.fillRect(px, py + imgH, 5, footerH);
+    ctx.font = `600 ${isVertical ? 22 : 20}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+    ctx.fillStyle = '#e2e8f0';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const line = wrapText(ctx, caption, plateW - 44)[0] || caption;
+    ctx.fillText(line, px + 22, py + imgH + footerH * 0.52);
+  }
+  ctx.restore();
+
+  // Crisp 1.5px forensic frame outline
+  ctx.strokeStyle = 'rgba(203, 213, 225, 0.36)';
+  ctx.lineWidth = 1.6;
+  roundRect(ctx, px, py, plateW, plateH, 12);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * Draw the Climax Cold-Open -> Rewind transition stamp (`◄◄ 9 NGÀY TRƯỚC`),
+ * paired with a subtle archival scanline sweep and brief white flash spike.
+ */
+export function drawTimeRewindStamp(ctx, W, H, opts = {}) {
+  const {
+    progress = 0.5,
+    label = '◄◄ 9 NGÀY TRƯỚC',
+    sublabel = '',
+    accentColor = '#ffb020',
+    scanlines = true,
+    t = 0,
+    isVertical = H > W,
+  } = opts;
+
+  const p = clamp(progress, 0, 1);
+  if (p <= 0.005 || p >= 0.995) return;
+
+  // Smooth envelope: quick snap in, solid hold, clean exit
+  const fadeIn = clamp(p / 0.14, 0, 1);
+  const fadeOut = clamp((1 - p) / 0.18, 0, 1);
+  const env = Math.min(fadeIn, fadeOut);
+  const flash = p < 0.14 ? Math.sin((p / 0.14) * Math.PI) * 0.24 : 0;
+
+  ctx.save();
+  ctx.fillStyle = `rgba(6, 10, 16, ${0.58 * env})`;
+  ctx.fillRect(0, 0, W, H);
+
+  if (scanlines) {
+    ctx.fillStyle = `rgba(226, 232, 240, ${0.06 * env})`;
+    const step = 6;
+    const drift = Math.floor((t * 140) % step);
+    for (let y = drift; y < H; y += step) {
+      ctx.fillRect(0, y, W, 2);
+    }
+  }
+
+  if (flash > 0.005) {
+    ctx.fillStyle = `rgba(248, 250, 252, ${flash})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  const cy = Math.round(H * (isVertical ? 0.42 : 0.46));
+  const fs = isVertical ? 54 : 62;
+  const sfs = isVertical ? 22 : 24;
+  ctx.font = `800 ${fs}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+  const mainW = ctx.measureText(label).width;
+  ctx.font = `600 ${sfs}px "IBM Plex Mono", "Consolas", monospace`;
+  const subW = sublabel ? ctx.measureText(sublabel).width : 0;
+
+  const boxW = Math.min(W * 0.88, Math.max(mainW, subW) + 84);
+  const boxH = sublabel ? fs + sfs + 66 : fs + 48;
+  const bx = Math.round((W - boxW) * 0.5);
+  const by = Math.round(cy - boxH * 0.5);
+
+  ctx.globalAlpha = env;
+  ctx.fillStyle = 'rgba(9, 14, 22, 0.90)';
+  roundRect(ctx, bx, by, boxW, boxH, 12);
+  ctx.fill();
+  ctx.strokeStyle = accentColor;
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `800 ${fs}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillText(label, W * 0.5, sublabel ? by + 34 + fs * 0.45 : cy);
+
+  if (sublabel) {
+    ctx.font = `600 ${sfs}px "IBM Plex Mono", "Consolas", monospace`;
+    ctx.fillStyle = accentColor;
+    ctx.fillText(sublabel, W * 0.5, by + boxH - 28);
   }
   ctx.restore();
 }

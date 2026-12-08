@@ -58,7 +58,7 @@ Frames (left-to-right, top-to-bottom):
 **Extraction Command:**
 - **Grounded actions** (walking, standing, digging, carrying): use `--anchor feet` so feet lock to the ground line across frames with zero vertical hop:
   ```powershell
-  c:\PersonalProject\lemo-opuscar\.venv\Scripts\python.exe `
+  "$LIB\.venv\Scripts\python.exe" `
     "$HOME\lemo-my-styles\disaster-cutaway\demo\tools\extract_cutouts.py" `
     raw_sheet.jpg "$HOME\lemo-my-styles\disaster-cutaway\demo\assets\characters" `
     --names human_dig_0 human_dig_1 human_dig_2 `
@@ -67,7 +67,7 @@ Frames (left-to-right, top-to-bottom):
   ```
 - **Mid-air / floating / crawling / climbing / drowning / falling actions**: use `--anchor center`:
   ```powershell
-  c:\PersonalProject\lemo-opuscar\.venv\Scripts\python.exe `
+  "$LIB\.venv\Scripts\python.exe" `
     "$HOME\lemo-my-styles\disaster-cutaway\demo\tools\extract_cutouts.py" `
     raw_sheet.jpg "$HOME\lemo-my-styles\disaster-cutaway\demo\assets\characters" `
     --names human_climb_0 human_climb_1 human_climb_2 `
@@ -105,7 +105,7 @@ Design (identical in all 3 frames):
 
 **Extraction Command:**
 ```powershell
-c:\PersonalProject\lemo-opuscar\.venv\Scripts\python.exe `
+"$LIB\.venv\Scripts\python.exe" `
   "$HOME\lemo-my-styles\disaster-cutaway\demo\tools\extract_cutouts.py" `
   raw_sheet.jpg "$HOME\lemo-my-styles\disaster-cutaway\demo\assets\characters" `
   --names climber_parka_0 climber_parka_1 climber_parka_2 `
@@ -130,7 +130,7 @@ c:\PersonalProject\lemo-opuscar\.venv\Scripts\python.exe `
 
 **Extraction Command:**
 ```powershell
-c:\PersonalProject\lemo-opuscar\.venv\Scripts\python.exe `
+"$LIB\.venv\Scripts\python.exe" `
   "$HOME\lemo-my-styles\disaster-cutaway\demo\tools\extract_cutouts.py" `
   raw_props.jpg "$HOME\lemo-my-styles\disaster-cutaway\demo\assets\props" `
   --names mine_cart ice_axe rope_coil kayak `

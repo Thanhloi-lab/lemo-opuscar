@@ -8,8 +8,10 @@ if [ -z "${LIB:-}" ]; then
     LIB="$LEMO_OPUSCAR_HOME"
   elif [ -f "$HOME/.lemo-opuscar-home" ]; then
     LIB=$(tr -d '\r\n' < "$HOME/.lemo-opuscar-home")
+  elif [ -f "$STYLE_DIR/../../core/render/still.mjs" ]; then
+    LIB=$(cd "$STYLE_DIR/../.." && pwd)
   else
-    LIB="C:/PersonalProject/lemo-opuscar"
+    LIB="$HOME/lemo-opuscar"
   fi
 fi
 OUT=${OUT:-"$DIR/stills/_tmp"}
