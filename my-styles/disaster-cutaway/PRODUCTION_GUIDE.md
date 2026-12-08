@@ -14,9 +14,9 @@ Autonomous workflow for producing a complete `disaster-cutaway` documentary from
 
 1. **Inspect `~/lemo-my-styles/disaster-cutaway/demo/assets/catalog.json` FIRST.**
    - **Already ready out of the box (ZERO generation needed):**
-     - **Textures:** `darkSlate`, `warmLimestone`.
-     - **Multi-frame actors:** `diver_swim` (3f kicking — recolors into yellow/blue/orange/red/green/teal/purple), `human_walk` (3f stride — any fill/outline/neon), `human_crawl` (3f cave crawl — any neon/polarity), `human_drown` (3f frantic waving/flailing), `rescuer_stand`, `rescuer_kneel` (with reflective bands), `victim_trapped`.
-     - **Shared tools & props:** `oxygen_tank`, `trekking_pole`, `backpack`, `flashlight`, `caving_helmet`, `shovel`, `wheelbarrow`, `stretcher`, `boat_red`, `catfish_giant` (all recolorable via `targetHue` + highlightable via `outlineColor`/`glowBlur`).
+     - **Textures:** `darkSlate`, `warmLimestone`, `iceGlacier`.
+     - **Multi-frame actors & poses:** `diver_swim` (3f single tank), `diver_notank` (3f tankless for modular tank conservation), `diver_doubles` (3f twin tanks), `diver_stand_notank`, `diver_unconscious_notank`, `spearfisher_swim` (3f), `human_walk` (3f stride), `human_crawl` (3f cave crawl), `human_climb_rope` (3f vertical climb), `human_drown` (3f frantic waving/flailing), `human_huddle`, `human_raise_hand`, `rescuer_stand`, `rescuer_kneel` (with reflective bands), `victim_trapped`.
+     - **Shared tools & props:** `oxygen_tank`, `scuba_tank_side`, `double_tanks`, `double_tanks_side`, `trekking_pole`, `backpack`, `flashlight`, `caving_helmet`, `shovel`, `wheelbarrow`, `stretcher`, `boat_red`, `underwater_camera`, `grim_reaper_sign`, `ice_axe`, `rope_coil`, `camp_tent`, `expedition_tent`, `sat_phone`, `helicopter_rescue`, `helicopter_as350`, `speargun`, `catfish_giant`, `fish_robalo` (all recolorable via `targetHue` + highlightable via `outlineColor`/`glowBlur`).
 2. **Differentiate duplicate people or tools in code (`asset_kit.js`), NOT by generating more images:**
    - Multiple divers → pass different `targetHue: WETSUIT_HUES.blue / orange / red` + staggered `phaseOffset`.
    - Multiple hikers/miners/explorers → pass different `outlineColor` / `glowColor` from `NEON_PALETTE` + attach recolored `backpack` / `trekking_pole` / `shovel` / `wheelbarrow`.
@@ -26,20 +26,25 @@ Autonomous workflow for producing a complete `disaster-cutaway` documentary from
    - Extract via `demo/tools/extract_cutouts.py` with `--anchor feet|center` normalization and inspect `*_debug.jpg` with `read_file`.
    - **Save back into `~/lemo-my-styles/disaster-cutaway/demo/assets/` and register in `catalog.json`** so every future episode inherits it permanently!
 4. **Copy shared engine & assets into `<project>/shared/`** (`asset_kit.js`, `disaster_engine.js`, `assets/`) and create **`<project>/shared/world.js`** defining one real-meter geological map & exact chapter handoff states (`CHAPTER[i].end === CHAPTER[i+1].start`).
+   - **World-Space Rock Lock (Mandatory):** Render zoomed geological rock masses with `fillWorldRockMultiScale()` from `disaster_engine.js` (constant world-space Macro/Mid/Micro octaves crossfading via opacity). **NEVER** pass `cam.zoom` into `pat.setTransform(m.scaleSelf(...))` — dynamic pattern scaling causes rock textures to swim/slide across the cave walls during zoom moves.
+   - **Physical Flood & Gear Conservation:** When animating rising floodwaters during victim retreats, rise water across horizontal gravity basins leaving clear air pockets overhead (never draw people crawling underwater in a ceiling-flooded tunnel). Strictly attach/detach carried gear (`oxygen_tank`, `backpack`, `flashlight`, `diver_notank` + modular tank) whenever actors put on, unclip, or drop items.
 
 ## Phase 3 — Voiceover (`VieNeu-TTS`) & Word-Level Sync
 
-1. Synthesize Vietnamese narration per chapter via local `C:\PersonalProject\VieNeu-TTS`:
+1. Synthesize Vietnamese narration per chapter via local VieNeu-TTS:
    ```powershell
    $env:PYTHONUTF8="1"
-   c:\PersonalProject\lemo-opuscar\.venv\Scripts\python.exe core\tts\tts_vieneu.py "<chapter>/lines.json" "<chapter>/voices" --voice "Thiện Minh"
+   .venv\Scripts\python.exe core\tts\tts_vieneu.py "<chapter>/lines.json" "<chapter>/voices" --voice "Thiện Minh"
    ```
 2. Run `core/tts/asr_check.py "<chapter>/lines.json" "<chapter>/voices" --lang vi` → `voices/words.json`.
 3. Lock `timing.json`, run `studio/karaoke.py` → `karaoke_cues.json` + `subtitles_vi.srt`, and align `timeline.js` beats (`human_drown` start, `silt_out` onset, depth labels) to exact spoken timestamps.
 
 ## Phase 4 — Style Frames, Score/Foley, Render & Multi-Chapter Assembly
 
-1. Render 3 stills per chapter (`still.mjs --size 1920x1080` or `1080x1920`), inspect via `read_file`, run `readcheck.mjs`.
+1. Render ≥ 3 stills per chapter (`still.mjs --size 1920x1080` or `1080x1920`), inspect via `read_file`, run `readcheck.mjs`, and verify all 3 hard invariants before full render:
+   - **Zoom-Lock Check:** Compare paired frames across wide→tight camera zooms (`0.6x -> 5x+`) to confirm rock textures stay 100% locked to cave walls with zero sliding (`fillWorldRockMultiScale`).
+   - **Flood Physics Check:** Confirm retreating victims wade/crawl beneath open air pockets rather than inside ceiling-flooded water.
+   - **Gear Conservation Check:** Confirm carried props (`oxygen_tank`, `backpack`, `flashlight`) appear cleanly while carried and vanish off the actor the instant they are unclipped/dropped.
 2. Score dark ambience + procedural foley in `mix.py` (`core/audio/sampler.py`, `sfx.py`) driven by `events.json`.
 3. Render locally (`video.mjs` + `mux.sh`) or offload heavy stages to Google Colab (`studio/colab_pack.py`).
 4. Merge multi-chapter parts via `studio/merge_parts.py` (or FFmpeg `concat`) + verify `-14 LUFS` (`ebur128`) and zero black frames (`blackdetect`).

@@ -15,9 +15,11 @@ Default size: `1920×1080` (natively supports `1080×1920` vertical `9:16` Reels
    - **Silhouette Masks (`mask: true`):** Stored once as pure-white antialiased RGBA masks (`human_walk`, `human_crawl`, `human_drown`, `rescuer_stand`, `rescuer_kneel`, `victim_trapped`). At render time `getStyledMask()` applies any `fillColor`, crisp 16-direction `outlineColor` + `outlinePx`, optional `glowColor`/`glowBlur`, and optional firefighter `reflectiveStripes`.
    - **Full-Color Cutouts & Modular Props (`mask: false`):** Stored once in a clean primary hue (`diver_swim` yellow wetsuit with neutral black tank/mask; shared props with chromatic bodies + dark hardware). At render time `getStyledCutout()` runs pixel-accurate **selective HSL hue remapping** (`targetHue` within `sourceHueRange`, `S >= minSat`) to recolor ONLY the wetsuit/pack/boat/tank body while leaving black hardware, skin tones, and dark ink lines untouched — plus optional colored owner/alert outlines (`outlineColor`, `glowBlur`).
 3. **Minimal Multi-Frame Limited Animation (`3–6 fps` cycles over `24 fps` world):** Never leave actors as frozen sliding stickers, and never burn hours rigging 60-bone skeletons for every gesture. Use clean **2–4 frame action cycles** (`diver_swim` kicking fins, `human_walk` striding, `human_crawl` crawling in tight shafts, `human_drown` flailing & waving arms for help) stepped deterministically at `4–5.5 fps` (`pingPong: true`, unique `phaseOffset` per person so groups never move in robotic unison) over smooth `24 fps` path travel, camera moves, water caustics, bubbles, silt plumes, and volumetric flashlights.
-4. **Photographic Rock Mass & One Shared World Map (`world.js`):** Underground rock walls MUST tile seamless photographic rock textures (`rock_dark_slate.jpg`, `rock_warm_limestone.jpg`) with organic craggy contours. Any film longer than 60 s splits into 45–60 s chapters (`parts/part-01/`, `part-02/`, ...) importing ONE shared `world.js` (real-meter coordinates, tunnel spines, chapter handoff states) so transitions never jump or contradict scale.
+4. **Photographic Rock Mass, World-Space Lock & One Shared World Map (`world.js`):** Underground rock walls MUST tile seamless photographic rock textures (`rock_dark_slate.jpg`, `rock_warm_limestone.jpg`) with organic craggy contours **locked strictly in world-space**. For scenes with wide camera zoom sweeps (`> 2×`), ALWAYS use `fillWorldRockMultiScale()` (constant world-space Macro/Mid/Micro octaves crossfading via `globalAlpha`) — **NEVER** scale a rock pattern dynamically by `cam.zoom` (`m.scaleSelf(f(cam.zoom))`), which causes distracting texture swimming/sliding against the cave walls. Any film longer than 60 s splits into 45–60 s chapters (`parts/part-01/`, `part-02/`, ...) importing ONE shared `world.js` (real-meter coordinates, tunnel spines, chapter handoff states) so transitions never jump or contradict scale.
 5. **Factual vs. Schematic Honesty (`FACTS.md`):** Real incidents MUST maintain `FACTS.md` citing official reports (NSS CIDB, rescue logs, geological surveys). Separate measured top-down survey plans from schematic cross-sections (`MẶT CẮT MÔ PHỎNG`).
 6. **Zero Baked Text in Generated Assets:** Every `image-generator` prompt MUST end with `no text, no letters, no numbers, no labels, no logo, no watermark, no border`. All depth markers, labels, logos, and karaoke subtitles render live in Canvas/HTML (`./.runtime/overlay.js`).
+7. **Physical Flood & Terrain Progression (Horizontal Gravity Basins):** When depicting rising floodwaters forcing victims to retreat, raise water progressively across **horizontal gravity basins** (`waterSurfaceAtX` / per-sump planes) that preserve clear overhead air pockets while victims wade (`human_walk`) through tall chambers and crawl (`human_crawl`) only under tight low ceilings. NEVER flood a passage to the ceiling while living victims move through it, and NEVER hug water upward along dry slopes like paint.
+8. **Strict Gear / Object Conservation:** Any prop carried by an actor (`oxygen_tank`, `backpack`, `flashlight`, `double_tanks_side`, `scuba_tank_side`) MUST visibly appear on them while carried and vanish cleanly off their body the instant it is unclipped, removed, or left behind. Whenever a diver unclips, swaps, or pushes a tank ahead through a tight squeeze, ALWAYS pair a tankless diver body (`diver_notank`, `diver_unconscious_notank`, `diver_stand_notank`) with modular tank props — never leave a baked-tank sprite (`diver_swim`) wearing a ghost tank.
 
 **What it is not:**
 - **Not `visual-investigation`**: no greyscale archival newsreel grids as the primary canvas; the photographic rock cutaway IS the stage.
@@ -36,15 +38,21 @@ Default size: `1920×1080` (natively supports `1080×1920` vertical `9:16` Reels
 
 ### Shared Asset Bank (`demo/assets/catalog.json`)
 
-- **Animated Character Cycles (`assets/characters/`):**
-  - `diver_swim` (`3 frames`, full-color cutout, `targetHue` recolors wetsuit into `WETSUIT_HUES.yellow | blue | orange | red | green | teal | purple`).
-  - `human_walk` (`3 frames`, tintable white mask, `anchor: feet` — attach `backpack`, `trekking_pole`, `shovel`, `wheelbarrow`, `caving_helmet`).
+- **Seamless Textures (`assets/textures/`):** `darkSlate` (`rock_dark_slate.jpg`), `warmLimestone` (`rock_warm_limestone.jpg`), `iceGlacier` (`ice_glacier.jpg`).
+- **Animated Character Cycles & Poses (`assets/characters/`):**
+  - `diver_swim` (`3 frames`, full-color cutout with single back tank; `targetHue` recolors wetsuit into `WETSUIT_HUES.yellow | blue | orange | red | green | teal | purple`).
+  - `diver_notank` (`3 frames`, tankless full-color cutout — pair with modular `oxygen_tank` / `scuba_tank_side` whenever tanks are unclipped or staged), `diver_doubles` (`3 frames`, twin manifolded back tanks), `diver_stand_notank` (`1 frame`), `diver_unconscious_notank` (`1 frame`).
+  - `spearfisher_swim` (`3 frames`, barefoot freediver/spearfisher cutout).
+  - `human_walk` (`3 frames`, tintable white mask, `anchor: feet` — attach `backpack`, `trekking_pole`, `shovel`, `wheelbarrow`, `caving_helmet`, `ice_axe`).
   - `human_crawl` (`3 frames`, tintable white mask, `anchor: center` — rotate to tunnel spine tangent, assign neon outline per explorer).
+  - `human_climb_rope` (`3 frames`, vertical rope/wall climbing mask, `anchor: center`).
   - `human_drown` (`3 frames`, tintable white mask, `anchor: center` — frantic arm waving/flailing/grasping above water + splash rings).
+  - `human_huddle`, `human_raise_hand` (`1 frame` seated survivor masks, `anchor: feet`).
   - `rescuer_stand`, `rescuer_kneel` (`1 frame` tintable masks, `anchor: feet` — `fillColor: '#000000'`, `outlineColor: '#FFFFFF'`, `reflectiveStripes: true`).
   - `victim_trapped` (`1 frame` tintable mask, `anchor: center` — `fillColor: '#FFFFFF'`, `outlineColor: '#000000'`, wedged head-first along squeeze tangent).
 - **Modular Shared Props (`assets/props/` — all recolorable via `targetHue` and highlightable via `outlineColor` / `glowBlur`):**
-  - `oxygen_tank`, `trekking_pole`, `backpack`, `flashlight`, `caving_helmet`, `shovel`, `wheelbarrow`, `stretcher`, `boat_red`, `catfish_giant`.
+  - Cave/Diving: `oxygen_tank`, `scuba_tank_side`, `double_tanks`, `double_tanks_side`, `flashlight`, `caving_helmet`, `underwater_camera`, `grim_reaper_sign`, `stretcher`, `boat_red`, `speargun`, `catfish_giant`, `fish_robalo`.
+  - Hiking/Alpine/Excavation: `backpack`, `trekking_pole`, `shovel`, `wheelbarrow`, `ice_axe`, `rope_coil`, `camp_tent`, `expedition_tent`, `sat_phone`, `helicopter_rescue`, `helicopter_as350`.
 
 ## 3. Colour logic
 
@@ -83,7 +91,7 @@ Default size: `1920×1080` (natively supports `1080×1920` vertical `9:16` Reels
 - **Ambience:** Low subterranean cavern rumble (`40–160 Hz`), cave water drips, muffled underwater hydrophone hum when submerged.
 - **Foley (`core/audio/sfx.py` driven by `window.EV`):** Scuba regulator inhale/exhale bursts synced to visual bubbles, frantic water splashes synced to `human_drown` frames, gravel scrapes on tight rock, muffled silt-out thump, taut rescue rope creak, faint heartbeat at climax.
 - **Score (`core/audio/sampler.py`):** Minimal dark documentary tension (contrabass/cello low D drone, sul-ponticello tremolo, sparse marimba/harp pulse) with at least two genuine near-silences.
-- **Voice (`core/tts/tts_vieneu.py`):** Offline local `C:\PersonalProject\VieNeu-TTS` Vietnamese narrator (`Thiện Minh`, `Thiền Tâm Đức`, `Hải Đăng`, `Thái Sơn`), `+10 dB` over score/foley, mastered to `-14 LUFS`.
+- **Voice (`core/tts/tts_vieneu.py`):** Offline local VieNeu-TTS Vietnamese narrator (`Thiện Minh`, `Thiền Tâm Đức`, `Hải Đăng`, `Thái Sơn`), `+10 dB` over score/foley, mastered to `-14 LUFS`.
 
 ## 8. Native moves
 
@@ -98,13 +106,16 @@ Default size: `1920×1080` (natively supports `1080×1920` vertical `9:16` Reels
 - **Regenerating basic humans/tools per episode** wastes time and breaks visual consistency -> always check `assets/catalog.json` first and recolor/outline in code.
 - **Recoloring skin or black tanks when shifting wetsuit hue** -> always keep `sourceHueRange` tight (`[34, 72]` for yellow wetsuits) and `minSat >= 0.28`.
 - **Vertical hopping on frame swaps** -> extract multi-frame cycles with `extract_cutouts.py --anchor feet` (walkers/rescuers) or `--anchor center` (swimmers/crawlers/drowning) so every frame shares one normalized canvas box.
+- **Rock texture swimming / sliding during camera zoom (`texScale = f(cam.zoom)`)** -> NEVER modulate a `CanvasPattern` `DOMMatrix` scale by `cam.zoom`; scaling around `(0, 0)` detaches the rock texture from the cave silhouette so passages look like they are sliding over a separate rock wallpaper. Keep every octave's world-space matrix constant and crossfade detail opacity with `fillWorldRockMultiScale()`.
+- **Flat ceiling-high water during active retreats** -> when depicting a rising flood that traps victims, rise water progressively across horizontal gravity basins (`waterSurfaceAtX` / per-sump planes) so victims wade/crawl beneath open air pockets rather than crawling submerged underwater.
+- **Ghost or duplicated carried gear** -> never draw a baked-tank `diver_swim` sprite while simultaneously drawing an unclipped tank pushed ahead, or keep backpacks on actors after they dropped them; pair `diver_notank` with modular `oxygen_tank` props and toggle attachment deterministically at the exact handoff timestamp.
 - **Rock bleed leaking above waterline into `TÚI KHÍ`** -> strictly clip underwater textures and caustics below `waterlineY`.
 - **Two characters walking/kicking in identical lockstep** -> always pass distinct `phaseOffset` values.
 
 ## 10. Engine
 
 - **`demo/asset_kit.js`**: Shared Asset Bank loader (`loadSharedAssetBank`), offscreen-cached silhouette mask styler (`getStyledMask`), selective HSL cutout recolor + rim/glow engine (`getStyledCutout`), minimal stepped multi-frame animator (`drawAnimatedCharacter`), modular prop renderer (`drawSharedProp`), and preset palettes (`WETSUIT_HUES`, `NEON_PALETTE`).
-- **`demo/disaster_engine.js`**: Geological cutaway engine (`craggifyPolygon`, `fillRockTexture`, `drawUnderwaterBody`, `drawSiltPlume`, `drawVolumetricFlashlight`, `drawBubbleStream`, `drawWaterSplashRings`, `drawSharedDiver`, `drawDepthMarker`, `drawDocOverlay`).
+- **`demo/disaster_engine.js`**: Geological cutaway engine (`craggifyPolygon`, `fillRockTexture`, `fillWorldRockMultiScale`, `drawUnderwaterBody`, `drawSiltPlume`, `drawVolumetricFlashlight`, `drawBubbleStream`, `drawWaterSplashRings`, `drawSharedDiver`, `drawDepthMarker`, `drawDocOverlay`).
 - **`demo/tools/extract_cutouts.py`**: Automated `#00FF00`/`#FF00FF` chroma-keyer, `--as-mask` pure-white silhouette extractor, `--sort rowcol --rows N` grid slicer, and `--anchor feet|center` multi-frame normalizer.
 - **Asset Creation & Extension Guide:** See [ASSET_CRAFT_GUIDE.md](ASSET_CRAFT_GUIDE.md) for the mandatory rules when generating, chroma-extracting, normalizing, QA-checking, and registering missing assets.
 - **Production SOP:** See [PRODUCTION_GUIDE.md](PRODUCTION_GUIDE.md).

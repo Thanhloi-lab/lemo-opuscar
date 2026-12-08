@@ -258,5 +258,44 @@
       1263,
       619
     ]
+  },
+  "diver_notank_0": {
+    "file": "diver_notank_0.png",
+    "width": 909,
+    "height": 281,
+    "mask": false,
+    "anchor": "center",
+    "bbox": [
+      13,
+      4,
+      762,
+      285
+    ]
+  },
+  "diver_notank_1": {
+    "file": "diver_notank_1.png",
+    "width": 909,
+    "height": 281,
+    "mask": false,
+    "anchor": "center",
+    "bbox": [
+      234,
+      267,
+      1143,
+      506
+    ]
+  },
+  "diver_notank_2": {
+    "file": "diver_notank_2.png",
+    "width": 909,
+    "height": 281,
+    "mask": false,
+    "anchor": "center",
+    "bbox": [
+      663,
+      516,
+      1357,
+      761
+    ]
   }
 }

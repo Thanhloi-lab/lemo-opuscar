@@ -4,7 +4,8 @@
   "description": "Reusable Shared Asset Bank for Disaster Cutaway Documentary. Reuse existing actors/props via dynamic fill/outline/glow/hue recoloring; add new incident-specific assets here when needed so every future episode benefits.",
   "textures": {
     "darkSlate": "textures/rock_dark_slate.jpg",
-    "warmLimestone": "textures/rock_warm_limestone.jpg"
+    "warmLimestone": "textures/rock_warm_limestone.jpg",
+    "iceGlacier": "textures/ice_glacier.jpg"
   },
   "characters": {
     "diver_swim": {
@@ -18,10 +19,44 @@
       "defaultFps": 5,
       "pingPong": true,
       "anchor": "center",
-      "sourceHueRange": [34, 72],
-      "lampAnchorNorm": [0.47, 0.08],
-      "regulatorAnchorNorm": [0.27, -0.05],
+      "sourceHueRange": [
+        34,
+        72
+      ],
+      "lampAnchorNorm": [
+        0.47,
+        0.08
+      ],
+      "regulatorAnchorNorm": [
+        0.27,
+        -0.05
+      ],
       "notes": "Yellow wetsuit scuba diver 3-frame kick cycle. Pass targetHue (e.g. WETSUIT_HUES.blue / orange / red / green) to recolor only the wetsuit while preserving black tank, hood, mask, and skin."
+    },
+    "diver_notank": {
+      "type": "cutout",
+      "mask": false,
+      "frames": [
+        "characters/diver_notank_0.png",
+        "characters/diver_notank_1.png",
+        "characters/diver_notank_2.png"
+      ],
+      "defaultFps": 5,
+      "pingPong": true,
+      "anchor": "center",
+      "sourceHueRange": [
+        34,
+        72
+      ],
+      "lampAnchorNorm": [
+        0.47,
+        0.08
+      ],
+      "regulatorAnchorNorm": [
+        0.27,
+        -0.05
+      ],
+      "notes": "Tankless yellow wetsuit scuba diver 3-frame kick cycle (black hood, mask, mouthpiece, fins, flashlight, ZERO scuba cylinder on back). Pair with modular oxygen_tank prop so attaching or unclipping tanks strictly conserves gear."
     },
     "human_walk": {
       "type": "silhouette_mask",
@@ -106,8 +141,14 @@
       "defaultFps": 4.5,
       "pingPong": true,
       "anchor": "center",
-      "sourceHueRange": [34, 72],
-      "lampAnchorNorm": [0.47, 0.08],
+      "sourceHueRange": [
+        34,
+        72
+      ],
+      "lampAnchorNorm": [
+        0.47,
+        0.08
+      ],
       "notes": "Barefoot spearfisher/freediver 3-frame flutter-kick cycle (no fins, no back scuba tank, handheld matte black flashlight). Recolor bright yellow rashguard & shorts via targetHue while keeping skin and mask untouched."
     },
     "human_huddle": {
@@ -131,80 +172,292 @@
       "pingPong": false,
       "anchor": "feet",
       "notes": "Seated barefoot survivor looking up and raising hand toward rescue light in side profile facing right (pass flipX: true to face left). Pure white RGBA mask."
+    },
+    "human_climb_rope": {
+      "type": "silhouette_mask",
+      "mask": true,
+      "frames": [
+        "characters/human_climb_rope_0.png",
+        "characters/human_climb_rope_1.png",
+        "characters/human_climb_rope_2.png"
+      ],
+      "defaultFps": 4.5,
+      "pingPong": true,
+      "anchor": "center",
+      "notes": "3-frame vertical rope/wall climbing silhouette mask (pure white RGBA mask). Recolor fillColor, outlineColor, glowColor, and reflectiveStripes at runtime."
+    },
+    "diver_doubles": {
+      "type": "cutout",
+      "mask": false,
+      "frames": [
+        "characters/diver_doubles_0.png",
+        "characters/diver_doubles_1.png",
+        "characters/diver_doubles_2.png"
+      ],
+      "defaultFps": 5,
+      "pingPong": true,
+      "anchor": "center",
+      "sourceHueRange": [
+        34,
+        72
+      ],
+      "lampAnchorNorm": [
+        0.47,
+        0.08
+      ],
+      "regulatorAnchorNorm": [
+        0.27,
+        -0.05
+      ],
+      "notes": "Technical cave diver 3-frame kick cycle wearing twin manifolded charcoal double back tanks, dual steel bands, harness, and yellow recolorable wetsuit."
+    },
+    "diver_unconscious_notank": {
+      "type": "cutout",
+      "mask": false,
+      "frames": [
+        "characters/diver_unconscious_notank.png"
+      ],
+      "defaultFps": 1,
+      "pingPong": false,
+      "anchor": "center",
+      "sourceHueRange": [
+        34,
+        72
+      ],
+      "notes": "Unconscious limp drifting diver (side-profile facing right, yellow recolorable wetsuit, drooping flashlight, detached regulator dangling below chin, ZERO baked tank). Attach double_tanks_side or scuba_tank_side in code."
+    },
+    "diver_stand_notank": {
+      "type": "cutout",
+      "mask": false,
+      "frames": [
+        "characters/diver_stand_notank.png"
+      ],
+      "defaultFps": 1,
+      "pingPong": false,
+      "anchor": "feet",
+      "sourceHueRange": [
+        34,
+        72
+      ],
+      "notes": "Standing shore scuba diver in side-profile facing right (yellow recolorable full wetsuit, black hood & boots, mask on forehead, ZERO baked tank). Pair with modular tanks in code."
     }
   },
   "props": {
     "oxygen_tank": {
       "file": "props/oxygen_tank.png",
       "anchor": "center",
-      "sourceHueRange": [34, 72],
+      "sourceHueRange": [
+        34,
+        72
+      ],
       "notes": "Scuba cylinder with gauge & harness; recolor tank body via targetHue or highlight low-air with pulsing red outlineColor."
     },
     "trekking_pole": {
       "file": "props/trekking_pole.png",
       "anchor": "feet",
-      "sourceHueRange": [165, 225],
+      "sourceHueRange": [
+        165,
+        225
+      ],
       "notes": "Hiking trekking pole; recolor shaft via targetHue or outlineColor."
     },
     "backpack": {
       "file": "props/backpack.png",
       "anchor": "center",
-      "sourceHueRange": [350, 38],
+      "sourceHueRange": [
+        350,
+        38
+      ],
       "notes": "Expedition hiking/caving pack; recolor fabric via targetHue (source orange-red)."
     },
     "flashlight": {
       "file": "props/flashlight.png",
       "anchor": "center",
-      "sourceHueRange": [34, 72],
+      "sourceHueRange": [
+        34,
+        72
+      ],
       "notes": "Waterproof diving/caving torch pointing right; recolor body via targetHue."
     },
     "caving_helmet": {
       "file": "props/caving_helmet.png",
       "anchor": "center",
-      "sourceHueRange": [34, 72],
+      "sourceHueRange": [
+        34,
+        72
+      ],
       "notes": "Caving/rescue hard helmet with mounted LED headlamp; recolor shell via targetHue."
     },
     "shovel": {
       "file": "props/shovel.png",
       "anchor": "feet",
-      "sourceHueRange": [12, 48],
+      "sourceHueRange": [
+        12,
+        48
+      ],
       "notes": "Excavation shovel; tint handle or add colored owner outlineColor."
     },
     "wheelbarrow": {
       "file": "props/wheelbarrow.png",
       "anchor": "feet",
-      "sourceHueRange": [342, 22],
+      "sourceHueRange": [
+        342,
+        22
+      ],
       "notes": "Construction/mining wheelbarrow; recolor tray via targetHue."
     },
     "stretcher": {
       "file": "props/stretcher.png",
       "anchor": "center",
-      "sourceHueRange": [8, 42],
+      "sourceHueRange": [
+        8,
+        42
+      ],
       "notes": "Stokes basket rescue stretcher; recolor shell via targetHue."
     },
     "boat_red": {
       "file": "props/boat_red.png",
       "anchor": "center",
-      "sourceHueRange": [342, 22],
+      "sourceHueRange": [
+        342,
+        22
+      ],
       "notes": "Inflatable rescue zodiac boat; recolor hull via targetHue (red -> orange/yellow/grey)."
     },
     "catfish_giant": {
       "file": "props/catfish_giant.png",
       "anchor": "center",
-      "sourceHueRange": [0, 360],
+      "sourceHueRange": [
+        0,
+        360
+      ],
       "notes": "Giant freshwater catfish side-profile cutout."
     },
     "speargun": {
       "file": "props/speargun.png",
       "anchor": "center",
-      "sourceHueRange": [34, 72],
+      "sourceHueRange": [
+        34,
+        72
+      ],
       "notes": "Underwater spearfishing harpoon gun pointing right; yellow barrel recolorable via targetHue while black grip/bands and steel shaft stay neutral."
     },
     "fish_robalo": {
       "file": "props/fish_robalo.png",
       "anchor": "center",
-      "sourceHueRange": [180, 230],
+      "sourceHueRange": [
+        180,
+        230
+      ],
       "notes": "Common snook (robalo / Centropomus undecimalis) side-profile cutout swimming right with distinctive black lateral stripe."
+    },
+    "ice_axe": {
+      "file": "props/ice_axe.png",
+      "anchor": "feet",
+      "sourceHueRange": [
+        34,
+        72
+      ],
+      "notes": "Vertical mountaineering ice axe with yellow shaft recolorable via targetHue and dark steel pick/spike."
+    },
+    "camp_tent": {
+      "file": "props/camp_tent.png",
+      "anchor": "feet",
+      "sourceHueRange": [
+        34,
+        72
+      ],
+      "notes": "Side-profile high-altitude geodesic expedition dome tent; yellow dome fabric recolorable via targetHue while dark base, door, and poles stay neutral."
+    },
+    "sat_phone": {
+      "file": "props/sat_phone.png",
+      "anchor": "center",
+      "sourceHueRange": [
+        34,
+        72
+      ],
+      "notes": "Upright rugged satellite phone with extended matte black antenna; yellow armored body recolorable via targetHue with blank dark screen."
+    },
+    "helicopter_rescue": {
+      "file": "props/helicopter_rescue.png",
+      "anchor": "center",
+      "sourceHueRange": [
+        342,
+        38
+      ],
+      "notes": "Alpine/mountain rescue helicopter pointing right; red fuselage recolorable via targetHue."
+    },
+    "expedition_tent": {
+      "file": "props/expedition_tent.png",
+      "anchor": "feet",
+      "sourceHueRange": [
+        34,
+        72
+      ],
+      "notes": "High-altitude dome expedition tent side profile; yellow canopy recolorable via targetHue while dark poles/base stay neutral."
+    },
+    "rope_coil": {
+      "file": "props/rope_coil.png",
+      "anchor": "center",
+      "sourceHueRange": [
+        342,
+        38
+      ],
+      "notes": "Coiled climbing rope bundle; orange-red loops recolorable via targetHue while charcoal binding strap stays neutral."
+    },
+    "helicopter_as350": {
+      "file": "props/helicopter_as350.png",
+      "anchor": "center",
+      "sourceHueRange": [
+        342,
+        38
+      ],
+      "notes": "Light alpine rescue helicopter (Eurocopter AS350 Squirrel profile) pointing right; orange-red fuselage recolorable via targetHue while tinted glass, skids, and rotors stay neutral."
+    },
+    "double_tanks": {
+      "file": "props/double_tanks.png",
+      "anchor": "feet",
+      "sourceHueRange": [
+        34,
+        72
+      ],
+      "notes": "Upright twin manifolded scuba cylinders with twin steel bands, center SPG gauge, and black harness. Yellow bodies recolor cleanly via targetHue."
+    },
+    "double_tanks_side": {
+      "file": "props/double_tanks_side.png",
+      "anchor": "center",
+      "sourceHueRange": [
+        0,
+        0
+      ],
+      "notes": "Side-profile neutral charcoal twin manifolded back tanks matching diver_doubles; attach to diver_unconscious_notank or diver_stand_notank."
+    },
+    "scuba_tank_side": {
+      "file": "props/scuba_tank_side.png",
+      "anchor": "center",
+      "sourceHueRange": [
+        34,
+        72
+      ],
+      "notes": "Horizontal side-profile stage/reserve scuba cylinder pointing right with rigging strap, twin bolt-snaps, valve, first-stage regulator, and SPG hose."
+    },
+    "underwater_camera": {
+      "file": "props/underwater_camera.png",
+      "anchor": "center",
+      "sourceHueRange": [
+        34,
+        72
+      ],
+      "notes": "1980s Nikonos-style amphibious underwater camera housing with twin articulated strobe arms and yellow accent trim."
+    },
+    "grim_reaper_sign": {
+      "file": "props/grim_reaper_sign.png",
+      "anchor": "feet",
+      "sourceHueRange": [
+        0,
+        0
+      ],
+      "notes": "Underwater cave Grim Reaper warning sign plate on mounting post with ZERO baked text."
     }
   }
 }

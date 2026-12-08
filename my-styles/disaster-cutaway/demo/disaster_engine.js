@@ -136,6 +136,89 @@ export function fillRockTexture(ctx, W, H, texImg, opts = {}) {
   ctx.restore();
 }
 
+/**
+ * World-Space Locked Multi-Scale Photographic Rock Fill (Zero Texture Swimming)
+ *
+ * Call INSIDE the world-space camera transform (`translate -> scale(cam.zoom) -> translate(-cam.cx, -cam.cy)`)
+ * and rock polygon clip. Every octave keeps a CONSTANT world-space scale & offset (NEVER modulated by
+ * `camZoom`), while finer detail octaves crossfade in via `globalAlpha` as zoom increases.
+ * Keeps rock cracks 100% locked to cave cutaways across wide 0.5x -> 8x zoom sweeps with zero sliding.
+ */
+export function fillWorldRockMultiScale(ctx, bounds, texImg, camZoom = 1, opts = {}) {
+  const {
+    x = 0,
+    y = 0,
+    w = 1920,
+    h = 1080,
+  } = bounds || {};
+  const {
+    macroScale = 0.78,
+    midScale = 0.28,
+    microScale = 0.11,
+    midOffset = [137, 211],
+    microOffset = [313, 89],
+    midZoomRange = [1.3, 3.2],
+    microZoomRange = [2.8, 6.5],
+    midMaxAlpha = 0.44,
+    microMaxAlpha = 0.36,
+    detailComposite = 'source-over',
+    fallbackColor = '#1b222c',
+    darken = 0.0,
+    tint = null,
+  } = opts;
+
+  const smooth = (u) => {
+    const c = clamp(u, 0, 1);
+    return c * c * (3 - 2 * c);
+  };
+
+  ctx.save();
+  if (!texImg) {
+    ctx.fillStyle = fallbackColor;
+    ctx.fillRect(x, y, w, h);
+  } else {
+    const drawOctave = (scale, ox, oy, alpha, composite = 'source-over') => {
+      if (alpha <= 0.005) return;
+      const pat = ctx.createPattern(texImg, 'repeat');
+      if (pat && typeof pat.setTransform === 'function') {
+        const m = new DOMMatrix();
+        if (ox || oy) m.translateSelf(ox, oy);
+        m.scaleSelf(scale, scale);
+        pat.setTransform(m);
+      }
+      ctx.save();
+      ctx.globalAlpha *= alpha;
+      if (composite !== 'source-over') ctx.globalCompositeOperation = composite;
+      ctx.fillStyle = pat || fallbackColor;
+      ctx.fillRect(x, y, w, h);
+      ctx.restore();
+    };
+
+    // Octave 1 (Macro): always locked 100% in world-space
+    drawOctave(macroScale, 0, 0, 1.0, 'source-over');
+
+    // Octave 2 (Mid Detail): locked in world-space, crossfades in on medium zoom
+    const midSpan = Math.max(0.01, midZoomRange[1] - midZoomRange[0]);
+    const midAlpha = smooth((camZoom - midZoomRange[0]) / midSpan) * midMaxAlpha;
+    drawOctave(midScale, midOffset[0], midOffset[1], midAlpha, detailComposite);
+
+    // Octave 3 (Micro Grain): locked in world-space, crossfades in on tight close-up zoom
+    const microSpan = Math.max(0.01, microZoomRange[1] - microZoomRange[0]);
+    const microAlpha = smooth((camZoom - microZoomRange[0]) / microSpan) * microMaxAlpha;
+    drawOctave(microScale, microOffset[0], microOffset[1], microAlpha, detailComposite);
+  }
+
+  if (darken > 0) {
+    ctx.fillStyle = `rgba(5, 8, 12, ${darken})`;
+    ctx.fillRect(x, y, w, h);
+  }
+  if (tint) {
+    ctx.fillStyle = tint;
+    ctx.fillRect(x, y, w, h);
+  }
+  ctx.restore();
+}
+
 export function drawUnderwaterBody(ctx, W, H, t, opts = {}) {
   const {
     waterlineY = 0,

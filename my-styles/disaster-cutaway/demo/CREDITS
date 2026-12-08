@@ -6,3 +6,11 @@
 - **Fonts**: `Be Vietnam Pro` and `IBM Plex Mono` (SIL Open Font License 1.1, Google Fonts).
 
 2026-12-07 Added reusable sprites via Antigravity image-generator (chroma-extracted with extract_cutouts.py): spearfisher_swim (3f), human_huddle, human_raise_hand, speargun, fish_robalo (raw sheets in demo/assets/raw/).
+
+- ice_glacier.jpg: seamless glacial ice strata texture derived from rock_dark_slate.jpg (k2-disaster-2008 episode extension)
+- ice_axe.png, camp_tent.png, sat_phone.png, helicopter_rescue.png: original editorial 2D cutout props crafted for disaster-cutaway Shared Asset Bank (k2-disaster-2008)
+Alpine expansion (Everest 1996): ice_glacier.jpg, human_climb_rope_0..2.png, ice_axe.png, expedition_tent.png, rope_coil.png, helicopter_as350.png — generated & chroma-extracted for disaster-cutaway Shared Asset Bank.
+
+2026-12-07 Deep cave diving expansion (eagles-nest-1981): diver_unconscious_notank.png & diver_stand_notank.png (generated via Antigravity image-generator, chroma-extracted with extract_cutouts.py, raw sheet diver_states_raw.jpg); diver_doubles_0..2.png (composited twin manifolded cylinders on diver_notank_0..2.png); double_tanks.png, double_tanks_side.png, scuba_tank_side.png, underwater_camera.png, grim_reaper_sign.png (editorial 2D cutouts for disaster-cutaway Shared Asset Bank).
+
+2026-12-07 Modular diver & engine lock expansion (tham-luang-rescue): diver_notank_0..2.png (tankless 3-frame scuba diver cutout generated via Antigravity image-generator & chroma-extracted via extract_cutouts.py for strict modular tank conservation); added world-space locked multi-scale rock renderer `fillWorldRockMultiScale()` to `disaster_engine.js`.
