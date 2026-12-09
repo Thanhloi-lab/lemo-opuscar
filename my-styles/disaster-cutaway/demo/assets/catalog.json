@@ -458,6 +458,42 @@
         0
       ],
       "notes": "Underwater cave Grim Reaper warning sign plate on mounting post with ZERO baked text."
+    },
+    "dpv_scooter": {
+      "file": "props/dpv_scooter.png",
+      "anchor": "center",
+      "sourceHueRange": [
+        34,
+        72
+      ],
+      "notes": "Horizontal side-profile technical cave DPV (Diver Propulsion Vehicle / underwater scooter) pointing right (yellow recolorable torpedo nose cone with tow D-ring, charcoal battery tube, carry handle, shrouded propeller duct, and rear trigger handle)."
+    },
+    "ccr_rebreather": {
+      "file": "props/ccr_rebreather.png",
+      "anchor": "center",
+      "sourceHueRange": [
+        34,
+        72
+      ],
+      "notes": "Horizontal side-profile technical JJ-CCR closed-circuit rebreather pointing right (protective rear stand, side mini O2/diluent cylinder, scrubber canister with yellow recolorable shroud, QC6 manifold, twin corrugated breathing loop hoses, and BOV/DSV mouthpiece). Pair with diver_notank for strict 1-to-1 CCR conservation."
+    },
+    "water_pump": {
+      "file": "props/water_pump.png",
+      "anchor": "feet",
+      "sourceHueRange": [
+        34,
+        72
+      ],
+      "notes": "Heavy-duty portable industrial centrifugal trash water pump in matte black steel roll-cage frame with yellow recolorable fuel tank and pump volute housing."
+    },
+    "pry_bar": {
+      "file": "props/pry_bar.png",
+      "anchor": "center",
+      "sourceHueRange": [
+        34,
+        72
+      ],
+      "notes": "Horizontal forged steel cave-rescue pry bar / crowbar pointing right with yellow recolorable painted shaft and neutral gunmetal claw/chisel ends."
     }
   }
 }

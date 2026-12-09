@@ -16,9 +16,9 @@
   "image-generation"
  ],
  "created": "2026-12-07",
- "version": "2.1",
- "line": "2D geological cutaway accident documentary with mandatory climax-first cold open, rewind & ordinary-world prelude storytelling, optional rights-cleared archival media inserts (selective Cast Dossiers, Real-Site Evidence Plates & brief 3-6 s ending clips), and a reusable Shared Asset Bank (multi-frame diver/walker/crawler/drowning cycles + modular rescue tools) with dynamic HSL recoloring, world-space rock lock, silt-out plumes, and volumetric flashlights (16:9 & 9:16).",
- "line_cn": "采用“高潮倒叙开场 + 日常前情铺垫 + 可选真实人物/现场/结尾短片档案 + 共享素材库”的二维地质剖面事故纪实风格：开篇直切危机高潮并倒带铺陈人物动机与险情机制，按需结合合规真实人物档案卡、现场实拍图板与3-6秒结尾纪实片段，配代码实时换色描边、世界空间锁定岩层与泥沙羽流（原生支持 16:9 与 9:16）。",
+ "version": "2.2",
+ "line": "2D geological cutaway accident documentary with mandatory climax-first cold open, rewind & ordinary-world prelude storytelling, real georeferenced satellite + 3D shaded-relief location dives (EOX Sentinel-2 + AWS Terrain Tiles), optional rights-cleared archival media inserts (selective Cast Dossiers, Real-Site Evidence Plates & brief 3-6 s ending clips), and a reusable Shared Asset Bank with dynamic HSL recoloring, world-space rock lock, silt-out plumes, and volumetric flashlights (16:9 & 9:16).",
+ "line_cn": "采用“高潮倒叙开场 + 真实卫星3D地形缩放定位 + 日常前情铺垫 + 可选真实人物/现场/结尾短片档案 + 共享素材库”的二维地质剖面事故纪实风格：免费免密钥接入EOX Sentinel-2卫星图与AWS高程3D阴影烘培实现类Google Earth丝滑俯冲定位，无缝切入世界空间锁定岩层剖面与动态换色人物动作循环（原生支持 16:9 与 9:16）。",
  "uses": [
   "Cave & diving accident documentaries",
   "Drowning, hiking & mountain rescue reconstructions",

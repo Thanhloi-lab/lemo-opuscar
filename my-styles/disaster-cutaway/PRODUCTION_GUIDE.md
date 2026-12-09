@@ -1,6 +1,6 @@
-# Production Guide — 1 Topic to Complete Multi-Chapter Film (`disaster-cutaway` v2.1)
+# Production Guide — 1 Topic to Complete Multi-Chapter Film (`disaster-cutaway` v2.2)
 
-Autonomous workflow for producing a complete, story-driven `disaster-cutaway` documentary from **one incident topic** while reusing and growing the Shared Asset Bank (`~/lemo-my-styles/disaster-cutaway/demo/assets/`) and weaving in rights-cleared archival photographs (`<project>/shared/media/`).
+Autonomous workflow for producing a complete, story-driven `disaster-cutaway` documentary from **one incident topic** while reusing and growing the Shared Asset Bank (`~/lemo-my-styles/disaster-cutaway/demo/assets/`), baking real **georeferenced satellite + 3D shaded-relief location maps** (`<project>/shared/media/map/`), and weaving in rights-cleared archival photographs (`<project>/shared/media/`).
 
 ## Phase 1 — Research, Archival Media Hunt, Fact Lock & Story-Driven Script (`FACTS.md` + `SOURCES.md` + `SCRIPT.md`)
 
@@ -29,13 +29,25 @@ Autonomous workflow for producing a complete, story-driven `disaster-cutaway` do
      5. **Act 3 — Turning-Point Specialists & Impossible Dilemmas:** When decisive rescuers/specialists enter, *optionally* trigger **Cast Dossier Cards** (`[DOSSIER: ...]`) only for truly pivotal figures who have rights-cleared portraits (never force cards onto minor characters). Tell *where* they were called from, *why* normal rescue failed, and explain the **exact physical/medical peril** of their plan (e.g., why anesthetizing trapped victims underwater in zero-visibility currents is an unprecedented tightrope between life and death).
      6. **Act 4 — Climax Return, Optional Short Ending Clip (`~3–6 s`) & Resonant Payoff:** Re-enter the opening crisis with full emotional & technical weight, resolve the central question, and—if a brief, verified, rights-cleared real rescue/aftermath clip or photo exists and genuinely lifts the ending—weave in a concise **`3–6 s`** beat (`[ENDING_CLIP: ...]`) beneath the closing voiceover before closing on a haunting or deeply human takeaway (never a flat news sign-off).
    - **Chapter Splitting:** Split films `> 75 s` into **45–75 s chapters** (`parts/part-01/`, `part-02/`, ...). Part 01 ALWAYS owns the Climax Cold Open → Rewind → Ordinary-World Prelude; Parts `02..N` open directly on their chapter's dramatic tension hook (`<= 3 s`) while honoring the exact `CHAPTER_HANDOFF` visual frame.
-   - **Inline Production Tags:** Tag cast color IDs, visual actions, archival inserts, prelude beats, and time jumps inline:
+   - **Inline Production Tags:** Tag cast color IDs, visual actions, archival inserts, satellite map dives, prelude beats, and time jumps inline:
      - `[COLD_OPEN: climax]` · `[REWIND: 9 NGÀY TRƯỚC · 23/06/2018]`
+     - `[MAP_DIVE: 20.3828, 99.8685 | 620km -> 7.5km | route=Mae Sai -> Tham Luang]` *(real satellite + 3D relief dive via `fetch_location_map.py`)*
      - `[PRELUDE: origin | transport | notice | near_miss | entrance_clues]`
      - `[CAST: A=yellow, B=blue, C=orange]` · `[ACTION: human_drown]` · `[PROP: oxygen_tank alert]` · `[DEPTH: 45m]`
      - `[DOSSIER: BS. Richard Harris | photo=shared/media/harris.jpg | color=#38BDF8 | credit=Wikimedia CC BY]` *(optional, pivotal figures only)*
      - `[REAL_PHOTO: shared/media/narrow_squeeze.jpg | tag=ẢNH THỰC TẾ · KHE HẸP | callout=38cm | credit=...]` *(optional)*
      - `[ENDING_CLIP: shared/media/rescue_exit_frames/ | dur=5s | tag=TƯ LIỆU THỰC TẾ · GIẢI CỨU | credit=...]` *(optional, concise 3–6 s)*
+5. **Bake Real Satellite + 3D Relief Location Map (`<project>/shared/media/map/` — Zero-Key Free APIs):**
+   - Once real site `(lat, lon)` and key journey waypoints are locked in `FACTS.md`, run `fetch_location_map.py` (uses free **EOX Sentinel-2 Cloudless 2016 (CC BY 4.0)** + **AWS Terrain Tiles** with zero API key; bakes 3 nested 3D-shaded relief plates `region → area → site` + `map_meta.json` + logs `SOURCES.jsonl`):
+     ```powershell
+     $env:PYTHONUTF8="1"
+     "$LIB\.venv\Scripts\python.exe" "<project>/tools/fetch_location_map.py" `
+       --lat 20.3828 --lon 99.8685 --name "Hang Tham Luang" `
+       --route-points "99.8825,20.4335;99.8685,20.3828" `
+       --out "<project>/shared/media/map" --sources-log "<project>/SOURCES.jsonl"
+     ```
+   - Optional flags: `--grade documentary|analyst|natural`, `--exaggeration 2.6`, `--region-km 720 --area-km 68 --site-km 9.5`, or `--export-dem` if an episode additionally wants a Three.js true-3D oblique terrain fly-around (`$LIB/styles/map-explainer/demo`).
+   - **Licence Rule:** Never screenshot Google Earth/Maps, Bing, Esri, or Mapbox for video; always preserve the attribution line in `drawSatelliteLocationDive()` and cite EOX + AWS Terrain Tiles in `SOURCES.md` & `CREDITS`.
 
 ## Phase 2 — Asset Audit First (Reuse -> Recolor -> Extend Only If Missing)
 
@@ -55,7 +67,7 @@ Autonomous workflow for producing a complete, story-driven `disaster-cutaway` do
 4. **Copy shared engine & assets into `<project>/shared/`** (`asset_kit.js`, `disaster_engine.js`, `assets/`) and place episode-specific rights-cleared real photographs in **`<project>/shared/media/`** (keeping them separate from the reusable `assets/` bank). Create **`<project>/shared/world.js`** defining one real-meter geological map & exact chapter handoff states (`CHAPTER[i].end === CHAPTER[i+1].start`).
    - **World-Space Rock Lock (Mandatory):** Render zoomed geological rock masses with `fillWorldRockMultiScale()` from `disaster_engine.js` (constant world-space Macro/Mid/Micro octaves crossfading via opacity). **NEVER** pass `cam.zoom` into `pat.setTransform(m.scaleSelf(...))` — dynamic pattern scaling causes rock textures to swim/slide across the cave walls during zoom moves.
    - **Physical Flood & Gear Conservation:** When animating rising floodwaters during victim retreats, rise water across horizontal gravity basins leaving clear air pockets overhead (never draw people crawling underwater in a ceiling-flooded tunnel). Strictly attach/detach carried gear (`oxygen_tank`, `backpack`, `flashlight`, `diver_notank` + modular tank) whenever actors put on, unclip, or drop items.
-   - **Archival Inserts, Ending Clips & Rewind Grammar:** Render selective real-person cards via `drawCastDossierCard()` (matching the actor's cutaway color), real-site photos via `drawRealEvidencePlate()` (with honest `ẢNH THỰC TẾ` credit + gentle `<= 1.06×` push), and the Cold-Open Rewind stamp via `drawTimeRewindStamp()` from `disaster_engine.js`. For an optional `3–6 s` ending real video clip, pre-extract clean frames via `ffmpeg -i clip.mp4 -vf "fps=24,scale=1440:-2" -q:v 3 shared/media/ending_frames/f_%04d.jpg` (cropping out any channel logo/borders) and draw frame `Math.floor((t - clipStart) * 24)` inside `drawRealEvidencePlate(..., { tag: 'TƯ LIỆU THỰC TẾ · ...', zoom: 1.0 })` so `video.mjs` stays 100% deterministic across parallel workers & Colab.
+   - **Archival Inserts, Satellite Location Dives, Ending Clips & Rewind Grammar:** Render georeferenced Google-Earth-style location dives via `loadLocationMapPack('../../shared/media/map/map_meta.json')` + `drawSatelliteLocationDive()` (continuous log zoom through nested feathered plates, glowing cased routes, altitude-gated labels, lock-on reticle, Haversine range line, live scale bar & `cutawayDive` transition into `world.js`). Render selective real-person cards via `drawCastDossierCard()` (matching the actor's cutaway color), real-site photos via `drawRealEvidencePlate()` (with honest `ẢNH THỰC TẾ` credit + gentle `<= 1.06×` push), and the Cold-Open Rewind stamp via `drawTimeRewindStamp()` from `disaster_engine.js`. For an optional `3–6 s` ending real video clip, pre-extract clean frames via `ffmpeg -i clip.mp4 -vf "fps=24,scale=1440:-2" -q:v 3 shared/media/ending_frames/f_%04d.jpg` (cropping out any channel logo/borders) and draw frame `Math.floor((t - clipStart) * 24)` inside `drawRealEvidencePlate(..., { tag: 'TƯ LIỆU THỰC TẾ · ...', zoom: 1.0 })` so `video.mjs` stays 100% deterministic across parallel workers & Colab.
 
 ## Phase 3 — Voiceover (`VieNeu-TTS`) & Word-Level Sync
 
@@ -69,9 +81,9 @@ Autonomous workflow for producing a complete, story-driven `disaster-cutaway` do
 
 ## Phase 4 — Style Frames, Score/Foley, Render & Multi-Chapter Assembly
 
-1. Render ≥ 3 stills per chapter (`still.mjs --size 1920x1080` or `1080x1920`, including at least 1 Cold-Open climax frame and 1 frame per archival Dossier / Real-Site Plate if used), inspect via `read_file`, run `readcheck.mjs`, and verify all **5 hard invariants** before full render:
+1. Render ≥ 3 stills per chapter (`still.mjs --size 1920x1080` or `1080x1920`, including at least 1 Cold-Open climax frame, 1 Satellite Location Dive frame when used, and 1 frame per archival Dossier / Real-Site Plate if used), inspect via `read_file`, run `readcheck.mjs`, and verify all **5 hard invariants** before full render:
    - **Climax Cold-Open, Rewind & Prelude Check:** Confirm Part 01 opens at `t = 0` inside the peak crisis with ticking-clock stakes, rewinds cleanly (`drawTimeRewindStamp`), and lands in a grounded Ordinary-World Prelude (origin/journey, communication/gear context, verified near-miss if applicable, and entrance clues staged above the hidden cutaway) — never a dry chronological news bulletin.
-   - **Archival Insert Rights & Safe-Zone Check:** Confirm every `drawCastDossierCard()` and `drawRealEvidencePlate()` (including any optional `3–6 s` ending clip frames) uses verified rights-cleared real media logged in `SOURCES.md` + `CREDITS` (zero AI-faked "real" media, zero watermarked press/TV bugs), keeps natural aspect ratio, displays an honest `ẢNH TƯ LIỆU` / `ẢNH THỰC TẾ` / `TƯ LIỆU THỰC TẾ` tag, and stays clear of both the top-left brand logo and bottom karaoke subtitles (`16:9` & `9:16`).
+   - **Archival Insert & Satellite Map Rights / Safe-Zone Check:** Confirm every `drawCastDossierCard()`, `drawRealEvidencePlate()` (including any optional `3–6 s` ending clip frames), and `drawSatelliteLocationDive()` uses verified rights-cleared media/tiles logged in `SOURCES.md` + `CREDITS` (zero AI-faked "real" media, zero watermarked press/TV bugs, zero Google Earth/Esri screenshots), keeps seamless plate blending & natural aspect ratio, displays an honest source/credit tag, and stays clear of both the top-left brand logo and bottom karaoke subtitles (`16:9` & `9:16`).
    - **Zoom-Lock Check:** Compare paired frames across wide→tight camera zooms (`0.6x -> 5x+`) to confirm rock textures stay 100% locked to cave walls with zero sliding (`fillWorldRockMultiScale`).
    - **Flood Physics Check:** Confirm retreating victims wade/crawl beneath open air pockets rather than inside ceiling-flooded water.
    - **Gear Conservation Check:** Confirm carried props (`oxygen_tank`, `backpack`, `flashlight`) appear cleanly while carried and vanish off the actor the instant they are unclipped/dropped.

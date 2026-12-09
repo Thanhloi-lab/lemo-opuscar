@@ -1,5 +1,5 @@
 /**
- * Disaster Cutaway Documentary — Production Canvas 2D Cutaway Engine (v2.1)
+ * Disaster Cutaway Documentary — Production Canvas 2D Cutaway Engine (v2.2)
  * Style: ~/lemo-my-styles/disaster-cutaway/
  *
  * Driven by the Shared Asset Bank (`asset_kit.js` + `assets/catalog.json`):
@@ -11,7 +11,9 @@
  *   - Dynamic per-actor recoloring (fill/outline/neon/reflective stripes on masks;
  *     selective HSL hue-shifting + colored owner/alert outlines on full-color cutouts)
  *   - Documentary storytelling helpers: drawCastDossierCard, drawRealEvidencePlate,
- *     and drawTimeRewindStamp (rights-cleared archival inserts & climax-first rewind)
+ *     drawTimeRewindStamp (rights-cleared archival inserts & climax-first rewind)
+ *   - Georeferenced Satellite + 3D Shaded-Relief Location Dive helpers (v2.2):
+ *     loadLocationMapPack, projectGeoToScreen, geoDistanceKm, drawSatelliteLocationDive
  *   - Responsive 16:9 (1920x1080) & 9:16 (1080x1920) framing
  */
 
@@ -1293,6 +1295,763 @@ export function drawTimeRewindStamp(ctx, W, H, opts = {}) {
     ctx.fillText(sublabel, W * 0.5, by + boxH - 28);
   }
   ctx.restore();
+}
+
+// ---------------------------------------------------------------------------
+// Georeferenced Satellite + 3D Shaded-Relief Location Dive (v2.2)
+// Cherry-picked from `satellite-briefing` (nested plates, reticle, range line,
+// log zoom) & `map-explainer` (3D low-sun baked relief, glowing cased routes)
+// ---------------------------------------------------------------------------
+const EARTH_CIRC_KM = 40075.016686;
+
+export function lonlatToMercNorm(lon, lat) {
+  const latC = clamp(lat, -85.05112878, 85.05112878);
+  const mx = (lon + 180) / 360;
+  const rad = (latC * Math.PI) / 180;
+  const my = (1 - Math.asinh(Math.tan(rad)) / Math.PI) / 2;
+  return [mx, my];
+}
+
+export function geoDistanceKm(lon1, lat1, lon2, lat2) {
+  const R = 6371.0088;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat * 0.5) ** 2 +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon * 0.5) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+function loadImgAsync(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = (err) => reject(new Error(`Failed to load map plate: ${url} (${err?.message || 'error'})`));
+    img.src = url;
+  });
+}
+
+function buildFeatheredPlate(img, featherFrac = 0.085) {
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  const c = document.createElement('canvas');
+  c.width = iw;
+  c.height = ih;
+  const g = c.getContext('2d');
+  g.drawImage(img, 0, 0);
+
+  // Softly feather all 4 edges via destination-in masks so nested plates blend with zero seam
+  const fx = Math.max(12, Math.round(iw * featherFrac));
+  const fy = Math.max(12, Math.round(ih * featherFrac));
+  g.globalCompositeOperation = 'destination-in';
+
+  // Horizontal edge mask
+  const gx = g.createLinearGradient(0, 0, iw, 0);
+  gx.addColorStop(0, 'rgba(0,0,0,0)');
+  gx.addColorStop(fx / iw, 'rgba(0,0,0,1)');
+  gx.addColorStop(1 - fx / iw, 'rgba(0,0,0,1)');
+  gx.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gx;
+  g.fillRect(0, 0, iw, ih);
+
+  // Vertical edge mask
+  const gy = g.createLinearGradient(0, 0, 0, ih);
+  gy.addColorStop(0, 'rgba(0,0,0,0)');
+  gy.addColorStop(fy / ih, 'rgba(0,0,0,1)');
+  gy.addColorStop(1 - fy / ih, 'rgba(0,0,0,1)');
+  gy.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gy;
+  g.fillRect(0, 0, iw, ih);
+
+  g.globalCompositeOperation = 'source-over';
+  return c;
+}
+
+/**
+ * Load a pre-baked 3-tier satellite + 3D relief map pack created by
+ * `demo/tools/fetch_location_map.py` (reads `map_meta.json` + `plate_*.jpg`).
+ */
+export async function loadLocationMapPack(metaUrl) {
+  const resp = await fetch(metaUrl);
+  if (!resp.ok) throw new Error(`Failed to fetch map_meta.json (${resp.status}): ${metaUrl}`);
+  const meta = await resp.json();
+  const baseUrl = metaUrl.replace(/[^/\\]+$/, '');
+  const plates = await Promise.all(
+    (meta.plates || []).map(async (p, idx) => {
+      const img = await loadImgAsync(`${baseUrl}${p.file}`);
+      return { ...p, img, idx, feathered: null };
+    })
+  );
+  // Sort coarsest -> finest so finer nested plates layer over coarser ones
+  plates.sort((a, b) => b.width_km - a.width_km);
+  return { meta, plates };
+}
+
+/**
+ * Project real Earth coordinates (lon, lat) into screen pixels (x, y) for a
+ * satellite map camera `{ lon, lat, viewKm, bearingDeg }`.
+ */
+export function projectGeoToScreen(lon, lat, cam, W, H) {
+  const [cmx, cmy] = lonlatToMercNorm(cam.lon, cam.lat);
+  const [mx, my] = lonlatToMercNorm(lon, lat);
+  const cosLat = Math.max(0.08, Math.cos((cam.lat * Math.PI) / 180));
+  const dMercPerPx = cam.viewKm / (EARTH_CIRC_KM * cosLat) / Math.max(1, W);
+  let dx = (mx - cmx) / dMercPerPx;
+  let dy = (my - cmy) / dMercPerPx;
+  const bearing = ((cam.bearingDeg || 0) * Math.PI) / 180;
+  if (Math.abs(bearing) > 1e-5) {
+    const c = Math.cos(-bearing);
+    const s = Math.sin(-bearing);
+    const rx = dx * c - dy * s;
+    const ry = dx * s + dy * c;
+    dx = rx;
+    dy = ry;
+  }
+  return { x: W * 0.5 + dx, y: H * 0.5 + dy, dMercPerPx };
+}
+
+function formatCoord(lon, lat) {
+  const ns = lat >= 0 ? 'N' : 'S';
+  const ew = lon >= 0 ? 'E' : 'W';
+  return `${Math.abs(lat).toFixed(4)}° ${ns} · ${Math.abs(lon).toFixed(4)}° ${ew}`;
+}
+
+function formatDistKm(km) {
+  if (km < 1.0) return `${Math.round(km * 1000)} m`;
+  if (km < 10.0) return `${km.toFixed(1)} km`;
+  return `${Math.round(km).toLocaleString('en-US')} km`;
+}
+
+function pickScaleBarKm(kmPerPx, targetPx = 150) {
+  const rawKm = kmPerPx * targetPx;
+  if (rawKm <= 0) return 1;
+  const exp = Math.floor(Math.log10(rawKm));
+  const pow = Math.pow(10, exp);
+  const candidates = [1, 2, 5, 10].map((m) => m * pow);
+  let best = candidates[0];
+  let bestErr = Infinity;
+  for (const c of candidates) {
+    const err = Math.abs(c / kmPerPx - targetPx);
+    if (err < bestErr) {
+      bestErr = err;
+      best = c;
+    }
+  }
+  return best;
+}
+
+function drawOutlinedText(ctx, text, x, y, fill = '#f8fafc', halo = 'rgba(5, 9, 15, 0.86)', lineW = 4.5) {
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = halo;
+  ctx.lineWidth = lineW;
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = fill;
+  ctx.fillText(text, x, y);
+}
+
+/**
+ * Render a Google-Earth-style georeferenced satellite + 3D shaded-relief location dive
+ * inside Canvas 2D with continuous log zoom, feathered multi-plate blending, glowing
+ * animated routes, altitude-gated ground labels, lock-on target reticle, range ruler,
+ * live real-world scale bar, and optional transition reveal into the geological cutaway.
+ */
+export function drawSatelliteLocationDive(ctx, W, H, mapPack, opts = {}) {
+  if (!mapPack || !mapPack.plates || !mapPack.plates.length) return null;
+  const meta = mapPack.meta || {};
+  const plates = mapPack.plates;
+  const isVertical = H > W;
+
+  const {
+    t = 0,
+    progress = null,
+    startKm = plates[0].width_km * (isVertical ? 0.56 : 0.86),
+    endKm = plates[plates.length - 1].width_km * (isVertical ? 0.52 : 0.72),
+    startLon = null,
+    startLat = null,
+    cam: camOverride = null,
+    bearingDeg = 0,
+    routes = [],
+    labels = [],
+    rangeLine = null,
+    target: targetOpt = undefined,
+    showTelemetry = true,
+    vignette = 0.46,
+    cutawayDive = 0,
+  } = opts;
+
+  const tgtLon = meta.target?.lon ?? 0;
+  const tgtLat = meta.target?.lat ?? 0;
+
+  let cam;
+  if (camOverride) {
+    cam = {
+      lon: camOverride.lon ?? tgtLon,
+      lat: camOverride.lat ?? tgtLat,
+      viewKm: Math.max(0.5, camOverride.viewKm ?? endKm),
+      bearingDeg: camOverride.bearingDeg ?? bearingDeg,
+    };
+  } else {
+    const p = clamp(progress ?? 0.5, 0, 1);
+    // Smooth S-curve in log space so dive accelerates through mid-altitudes and brakes gently on lock
+    const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    const baseKm = startKm * Math.pow(Math.max(0.2, endKm) / Math.max(0.5, startKm), ease);
+    const divePush = 1 - clamp(cutawayDive, 0, 1) * 0.24;
+    cam = {
+      lon: startLon !== null ? lerp(startLon, tgtLon, ease) : tgtLon,
+      lat: startLat !== null ? lerp(startLat, tgtLat, ease) : tgtLat,
+      viewKm: Math.max(0.5, baseKm * divePush),
+      bearingDeg: bearingDeg * (1 - ease * 0.75),
+    };
+  }
+
+  const diveAlpha = 1 - Math.pow(clamp(cutawayDive, 0, 1), 1.6);
+  if (diveAlpha <= 0.005) return { cam, project: (lo, la) => projectGeoToScreen(lo, la, cam, W, H) };
+
+  const [cmx, cmy] = lonlatToMercNorm(cam.lon, cam.lat);
+  const cosLat = Math.max(0.08, Math.cos((cam.lat * Math.PI) / 180));
+  const dMercPerPx = cam.viewKm / (EARTH_CIRC_KM * cosLat) / Math.max(1, W);
+  const kmPerPx = cam.viewKm / Math.max(1, W);
+
+  ctx.save();
+  ctx.globalAlpha = diveAlpha;
+
+  // Deep ocean / space base behind outermost plate
+  ctx.fillStyle = '#07111c';
+  ctx.fillRect(0, 0, W, H);
+
+  // 1) Draw nested georeferenced satellite + 3D relief plates (coarsest -> finest)
+  ctx.save();
+  ctx.translate(W * 0.5, H * 0.5);
+  if (Math.abs(cam.bearingDeg || 0) > 1e-4) {
+    ctx.rotate((-(cam.bearingDeg || 0) * Math.PI) / 180);
+  }
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  for (let i = 0; i < plates.length; i++) {
+    const pl = plates[i];
+    const [mx0, my0, mx1, my1] = pl.merc_norm;
+    const x = (mx0 - cmx) / dMercPerPx;
+    const y = (my0 - cmy) / dMercPerPx;
+    const pw = (mx1 - mx0) / dMercPerPx;
+    const ph = (my1 - my0) / dMercPerPx;
+
+    // Skip inner plates while they are still tiny on screen, then crossfade cleanly in
+    let plateAlpha = 1;
+    if (i > 0) {
+      const screenFrac = pw / W;
+      if (screenFrac < 0.22) continue;
+      plateAlpha = clamp((screenFrac - 0.22) / 0.34, 0, 1);
+      if (!pl.feathered) pl.feathered = buildFeatheredPlate(pl.img, 0.085);
+    }
+
+    ctx.save();
+    ctx.globalAlpha = diveAlpha * plateAlpha;
+    ctx.drawImage(i === 0 ? pl.img : pl.feathered, x, y, pw, ph);
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // Subtle dark documentary edge vignette
+  if (vignette > 0) {
+    const vg = ctx.createRadialGradient(
+      W * 0.5,
+      H * 0.46,
+      Math.min(W, H) * 0.24,
+      W * 0.5,
+      H * 0.5,
+      Math.hypot(W, H) * 0.62
+    );
+    vg.addColorStop(0, 'rgba(5, 9, 15, 0)');
+    vg.addColorStop(1, `rgba(4, 7, 12, ${clamp(vignette, 0, 0.85)})`);
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  const project = (lo, la) => projectGeoToScreen(lo, la, cam, W, H);
+
+  // 2) Glowing cased routes along true Earth waypoints (cherry-picked from `map-explainer`)
+  for (const rt of routes) {
+    const rawPts = rt.points || [];
+    if (rawPts.length < 2) continue;
+    const rp = clamp(rt.progress ?? 1, 0, 1);
+    if (rp <= 0.002) continue;
+
+    const screenPts = rawPts.map(([lo, la]) => project(lo, la));
+    const segLens = [];
+    let totalLen = 0;
+    for (let i = 1; i < screenPts.length; i++) {
+      const d = Math.hypot(screenPts[i].x - screenPts[i - 1].x, screenPts[i].y - screenPts[i - 1].y);
+      segLens.push(d);
+      totalLen += d;
+    }
+    if (totalLen < 2) continue;
+
+    const targetLen = totalLen * rp;
+    const drawn = [screenPts[0]];
+    let acc = 0;
+    let head = screenPts[0];
+    for (let i = 0; i < segLens.length; i++) {
+      if (acc + segLens[i] >= targetLen) {
+        const f = segLens[i] > 1e-4 ? (targetLen - acc) / segLens[i] : 1;
+        head = {
+          x: lerp(screenPts[i].x, screenPts[i + 1].x, f),
+          y: lerp(screenPts[i].y, screenPts[i + 1].y, f),
+        };
+        drawn.push(head);
+        break;
+      }
+      acc += segLens[i];
+      drawn.push(screenPts[i + 1]);
+      head = screenPts[i + 1];
+    }
+
+    const rCol = rt.color || '#ffb020';
+    const rW = rt.width || (isVertical ? 4.2 : 3.6);
+    const traceRoute = () => {
+      ctx.beginPath();
+      ctx.moveTo(drawn[0].x, drawn[0].y);
+      for (let i = 1; i < drawn.length; i++) ctx.lineTo(drawn[i].x, drawn[i].y);
+    };
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (rt.dashed) ctx.setLineDash([10, 8]);
+
+    // Dark cartographic casing so route reads cleanly over bright snow/sand
+    traceRoute();
+    ctx.strokeStyle = 'rgba(5, 9, 15, 0.80)';
+    ctx.lineWidth = rW + 4.4;
+    ctx.stroke();
+
+    // Soft outer glow
+    traceRoute();
+    ctx.strokeStyle = rCol;
+    ctx.shadowColor = rCol;
+    ctx.shadowBlur = 14;
+    ctx.lineWidth = rW;
+    ctx.stroke();
+
+    // Crisp bright inner filament
+    ctx.shadowBlur = 0;
+    traceRoute();
+    ctx.strokeStyle = 'rgba(255, 248, 228, 0.72)';
+    ctx.lineWidth = Math.max(1.2, rW * 0.36);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Travelling head / origin marker
+    ctx.fillStyle = rCol;
+    ctx.beginPath();
+    ctx.arc(drawn[0].x, drawn[0].y, rW * 1.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#07111c';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    if (rt.pulse !== false) {
+      const headR = rW * (rp < 0.995 ? 1.85 : 1.35 + 0.25 * Math.sin(t * 5.0));
+      ctx.save();
+      ctx.fillStyle = '#fff9eb';
+      ctx.shadowColor = rCol;
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(head.x, head.y, headR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (rt.label && rp > 0.45) {
+      const midIdx = Math.max(1, Math.floor(drawn.length * 0.5));
+      const pPrev = drawn[midIdx - 1];
+      const pCur = drawn[midIdx];
+      const segDx = pCur.x - pPrev.x;
+      const segDy = pCur.y - pPrev.y;
+      const segLen = Math.hypot(segDx, segDy) || 1;
+      // Offset perpendicular to segment (prefer right/up so label never straddles the route line)
+      let ox = -segDy / segLen;
+      let oy = segDx / segLen;
+      if (ox < -0.15) {
+        ox = -ox;
+        oy = -oy;
+      }
+      const lx = (pPrev.x + pCur.x) * 0.5 + ox * 18;
+      const ly = (pPrev.y + pCur.y) * 0.5 + oy * 18;
+      ctx.font = `700 ${isVertical ? 20 : 18}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+      ctx.textAlign = Math.abs(ox) > 0.45 ? (ox >= 0 ? 'left' : 'right') : 'center';
+      ctx.textBaseline = 'middle';
+      drawOutlinedText(ctx, rt.label, lx, ly, rCol, 'rgba(5, 9, 15, 0.92)', 5.2);
+    }
+    ctx.restore();
+  }
+
+  // 3) Optional range measurement line (cherry-picked from `satellite-briefing`)
+  if (rangeLine && rangeLine.from && rangeLine.to) {
+    const rlp = clamp(rangeLine.progress ?? 1, 0, 1);
+    if (rlp > 0.01) {
+      const pA = project(rangeLine.from[0], rangeLine.from[1]);
+      const pBFull = project(rangeLine.to[0], rangeLine.to[1]);
+      const pB = { x: lerp(pA.x, pBFull.x, rlp), y: lerp(pA.y, pBFull.y, rlp) };
+      const ang = Math.atan2(pBFull.y - pA.y, pBFull.x - pA.x);
+      const nx = -Math.sin(ang);
+      const ny = Math.cos(ang);
+      const tick = 9;
+      const lineCol = rangeLine.color || '#f8fafc';
+      const accCol = rangeLine.accentColor || '#ffb020';
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      // Halo
+      ctx.strokeStyle = 'rgba(5, 9, 15, 0.85)';
+      ctx.lineWidth = 5.4;
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.stroke();
+
+      // Main hairline
+      ctx.strokeStyle = lineCol;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.stroke();
+
+      // End ticks
+      for (const pt of rlp > 0.96 ? [pA, pB] : [pA]) {
+        ctx.strokeStyle = 'rgba(5, 9, 15, 0.85)';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(pt.x - nx * tick, pt.y - ny * tick);
+        ctx.lineTo(pt.x + nx * tick, pt.y + ny * tick);
+        ctx.stroke();
+        ctx.strokeStyle = lineCol;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      }
+
+      // Live rolling distance readout placed along the visible on-screen portion of [pA, pB]
+      const fullKm = geoDistanceKm(rangeLine.from[0], rangeLine.from[1], rangeLine.to[0], rangeLine.to[1]);
+      const distStr = rangeLine.label || formatDistKm(fullKm * rlp);
+      const safeBot = H * (isVertical ? 0.70 : 0.78);
+      // Clip segment parameter u in [0, 1] against viewport box so badge never floats off-screen
+      let u0 = 0;
+      let u1 = 1;
+      const dxR = pB.x - pA.x;
+      const dyR = pB.y - pA.y;
+      const clipEdge = (p, q) => {
+        if (Math.abs(p) < 1e-6) return q >= 0;
+        const r = q / p;
+        if (p < 0) { if (r > u1) return false; if (r > u0) u0 = r; }
+        else { if (r < u0) return false; if (r < u1) u1 = r; }
+        return true;
+      };
+      const visible =
+        clipEdge(-dxR, pA.x - 80) &&
+        clipEdge(dxR, W - 80 - pA.x) &&
+        clipEdge(-dyR, pA.y - 90) &&
+        clipEdge(dyR, safeBot - pA.y);
+      const uMid = visible ? (u0 + u1) * 0.5 : 0.5;
+      const offSign = nx >= 0 ? -1 : 1; // offset opposite route side cleanly
+      const mx = clamp(lerp(pA.x, pB.x, uMid) + nx * offSign * 42, 95, W - 95);
+      const my = clamp(lerp(pA.y, pB.y, uMid) + ny * offSign * 42, 90, safeBot);
+      const fs = isVertical ? 22 : 20;
+      ctx.font = `700 ${fs}px "IBM Plex Mono", "Consolas", monospace`;
+      const tw = ctx.measureText(distStr).width;
+      const bw = tw + 22;
+      const bh = fs + 14;
+      ctx.fillStyle = 'rgba(8, 13, 21, 0.88)';
+      roundRect(ctx, mx - bw * 0.5, my - bh * 0.5, bw, bh, 6);
+      ctx.fill();
+      ctx.strokeStyle = accCol;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.fillStyle = accCol;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(distStr, mx, my + 1);
+      ctx.restore();
+    }
+  }
+
+  // 4) Altitude-gated, ground-anchored place labels
+  const safeTopLeftX = isVertical ? W * 0.34 : W * 0.20;
+  const safeTopLeftY = isVertical ? H * 0.11 : H * 0.14;
+  const safeBottomY = H * (isVertical ? 0.72 : 0.81);
+
+  for (const lb of labels) {
+    const minKm = lb.minKm ?? 0;
+    const maxKm = lb.maxKm ?? 99999;
+    if (cam.viewKm < minKm * 0.65 || cam.viewKm > maxKm * 1.45) continue;
+    let vis = 1;
+    if (minKm > 0 && cam.viewKm < minKm) vis = Math.min(vis, clamp((cam.viewKm - minKm * 0.65) / (minKm * 0.35), 0, 1));
+    if (maxKm < 99999 && cam.viewKm > maxKm) vis = Math.min(vis, clamp((maxKm * 1.45 - cam.viewKm) / (maxKm * 0.45), 0, 1));
+    if (vis <= 0.02) continue;
+
+    const pt = project(lb.lon, lb.lat);
+    if (pt.x < 48 || pt.x > W - 48 || pt.y < 48 || pt.y > safeBottomY) continue;
+    if (pt.x < safeTopLeftX && pt.y < safeTopLeftY) continue;
+
+    ctx.save();
+    ctx.globalAlpha = diveAlpha * vis;
+    const col = lb.color || '#f1f5f9';
+    const isMajor = lb.major === true;
+    const fs = isMajor ? (isVertical ? 26 : 24) : isVertical ? 21 : 19;
+
+    if (lb.dot !== false) {
+      ctx.fillStyle = 'rgba(5, 9, 15, 0.85)';
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, isMajor ? 6.5 : 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, isMajor ? 4 : 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const alignRight = (lb.align || 'right') === 'right';
+    const dx = lb.dx ?? (alignRight ? 14 : -14);
+    const dy = lb.dy ?? -4;
+    ctx.font = `${isMajor ? 800 : 700} ${fs}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+    ctx.textAlign = alignRight ? 'left' : 'right';
+    ctx.textBaseline = 'middle';
+    drawOutlinedText(ctx, lb.text, pt.x + dx, pt.y + dy, col, 'rgba(4, 8, 14, 0.90)', 5);
+
+    if (lb.subtext) {
+      ctx.font = `600 ${isVertical ? 16 : 14}px "IBM Plex Mono", "Consolas", monospace`;
+      drawOutlinedText(ctx, lb.subtext, pt.x + dx, pt.y + dy + fs * 0.92, '#cbd5e1', 'rgba(4, 8, 14, 0.90)', 4);
+    }
+    ctx.restore();
+  }
+
+  // 5) Target Lock-On Reticle & Pulsing Beacon (cherry-picked from `satellite-briefing`)
+  const targetCfg =
+    targetOpt === false
+      ? null
+      : {
+          lon: targetOpt?.lon ?? tgtLon,
+          lat: targetOpt?.lat ?? tgtLat,
+          label: targetOpt?.label ?? meta.name ?? '',
+          sublabel:
+            targetOpt?.sublabel ??
+            (typeof meta.target?.elevation_m === 'number' && meta.target.elevation_m > 5
+              ? `ĐỘ CAO ${Math.round(meta.target.elevation_m).toLocaleString('en-US')} m`
+              : ''),
+          accentColor: targetOpt?.accentColor ?? '#ff4d4f',
+          lockProgress: targetOpt?.lockProgress ?? 1,
+        };
+
+  if (targetCfg) {
+    const lp = clamp(targetCfg.lockProgress, 0, 1);
+    if (lp > 0.01) {
+      const tp = project(targetCfg.lon, targetCfg.lat);
+      const easeOutBack = 1 + 2.1 * Math.pow(lp - 1, 3) + 1.1 * Math.pow(lp - 1, 2);
+      const baseHalf = (isVertical ? 36 : 34) + clamp(cutawayDive, 0, 1) * 140;
+      const half = lerp(baseHalf * 2.1, baseHalf, clamp(easeOutBack, 0, 1.12));
+      const arm = Math.max(10, Math.min(20, half * 0.36));
+      const acc = targetCfg.accentColor;
+
+      ctx.save();
+      ctx.globalAlpha = diveAlpha * clamp(lp * 1.4, 0, 1);
+
+      // Pulsing radar ring
+      const pulsePhase = (t * 0.65) % 1;
+      const pulseR = 10 + pulsePhase * (baseHalf * 1.45);
+      ctx.strokeStyle = acc;
+      ctx.globalAlpha = diveAlpha * (1 - pulsePhase) * 0.62;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(tp.x, tp.y, pulseR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 4 crisp lock-on corner brackets with dark halo
+      ctx.globalAlpha = diveAlpha * clamp(lp * 1.4, 0, 1);
+      const drawBrackets = (col, lw) => {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'square';
+        const corners = [
+          [-1, -1],
+          [1, -1],
+          [1, 1],
+          [-1, 1],
+        ];
+        for (const [sx, sy] of corners) {
+          const cx = tp.x + sx * half;
+          const cy = tp.y + sy * half;
+          ctx.beginPath();
+          ctx.moveTo(cx - sx * arm, cy);
+          ctx.lineTo(cx, cy);
+          ctx.lineTo(cx, cy - sy * arm);
+          ctx.stroke();
+        }
+      };
+      drawBrackets('rgba(5, 9, 15, 0.85)', 5.6);
+      drawBrackets('#f8fafc', 2.4);
+
+      // Center pin
+      ctx.fillStyle = acc;
+      ctx.shadowColor = acc;
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(tp.x, tp.y, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Leader-linked target callout box
+      if (targetCfg.label && lp > 0.35 && cutawayDive < 0.5) {
+        const goRight = tp.x < W * 0.62;
+        const lx = tp.x + (goRight ? half + 26 : -(half + 26));
+        const ly = clamp(tp.y - half * 0.65, 110, safeBottomY - 68);
+        const titleFs = isVertical ? 25 : 23;
+        const subFs = isVertical ? 16 : 15;
+        ctx.font = `800 ${titleFs}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+        const lw = ctx.measureText(targetCfg.label).width;
+        ctx.font = `600 ${subFs}px "IBM Plex Mono", "Consolas", monospace`;
+        const sw = targetCfg.sublabel ? ctx.measureText(targetCfg.sublabel).width : 0;
+        const boxW = Math.max(lw, sw) + 32;
+        const boxH = targetCfg.sublabel ? titleFs + subFs + 28 : titleFs + 22;
+        const bx = clamp(goRight ? lx : lx - boxW, 28, W - boxW - 28);
+        const by = clamp(ly - boxH * 0.5, 98, safeBottomY - boxH - 12);
+
+        // Leader hairline
+        ctx.strokeStyle = 'rgba(5, 9, 15, 0.80)';
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.moveTo(tp.x + (goRight ? half : -half), tp.y);
+        ctx.lineTo(goRight ? bx : bx + boxW, by + boxH * 0.5);
+        ctx.stroke();
+        ctx.strokeStyle = acc;
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+
+        // Dark slate tag box
+        ctx.fillStyle = 'rgba(8, 13, 21, 0.90)';
+        roundRect(ctx, bx, by, boxW, boxH, 8);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.28)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Accent left bar
+        ctx.save();
+        roundRect(ctx, bx, by, boxW, boxH, 8);
+        ctx.clip();
+        ctx.fillStyle = acc;
+        ctx.fillRect(bx, by, 5, boxH);
+        ctx.restore();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.font = `800 ${titleFs}px "Be Vietnam Pro", "Segoe UI", sans-serif`;
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(targetCfg.label, bx + 16, by + 10);
+        if (targetCfg.sublabel) {
+          ctx.font = `600 ${subFs}px "IBM Plex Mono", "Consolas", monospace`;
+          ctx.fillStyle = '#ffb020';
+          ctx.fillText(targetCfg.sublabel, bx + 16, by + 15 + titleFs);
+        }
+      }
+      ctx.restore();
+    }
+  }
+
+  // 6) Screen-space Documentary Telemetry HUD (top-right coords/alt + bottom-right scale bar & credit)
+  // Strictly clears top-left brand logo and bottom karaoke subtitle pill on both 16:9 and 9:16
+  if (showTelemetry && cutawayDive < 0.75) {
+    const hudAlpha = diveAlpha * (1 - clamp(cutawayDive / 0.75, 0, 1));
+    ctx.save();
+    ctx.globalAlpha = hudAlpha;
+
+    // Top-right telemetry block
+    const padX = isVertical ? 32 : 42;
+    const topY = isVertical ? 48 : 34;
+    const coordStr = formatCoord(cam.lon, cam.lat);
+    const eyeAltKm = cam.viewKm * 0.92;
+    const altStr = `ĐỘ CAO QUAN SÁT  ${formatDistKm(eyeAltKm)}`;
+    const fs1 = isVertical ? 18 : 16;
+    const fs2 = isVertical ? 16 : 15;
+    ctx.font = `700 ${fs1}px "IBM Plex Mono", "Consolas", monospace`;
+    const w1 = ctx.measureText(coordStr).width;
+    ctx.font = `600 ${fs2}px "IBM Plex Mono", "Consolas", monospace`;
+    const w2 = ctx.measureText(altStr).width;
+    const hw = Math.max(w1, w2) + 32;
+    const hh = fs1 + fs2 + 28;
+    const hx = W - padX - hw;
+
+    ctx.fillStyle = 'rgba(8, 13, 21, 0.80)';
+    roundRect(ctx, hx, topY, hw, hh, 8);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.30)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
+    ctx.font = `700 ${fs1}px "IBM Plex Mono", "Consolas", monospace`;
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(coordStr, hx + hw - 16, topY + 10);
+    ctx.font = `600 ${fs2}px "IBM Plex Mono", "Consolas", monospace`;
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText(altStr, hx + hw - 16, topY + 15 + fs1);
+
+    // Bottom-right dynamic real-world scale bar + licence attribution (above karaoke band)
+    const barKm = pickScaleBarKm(kmPerPx, isVertical ? 140 : 155);
+    const barPx = clamp(barKm / kmPerPx, 64, 240);
+    const barLabel = formatDistKm(barKm);
+    const creditStr = meta.credit_short || 'Sentinel-2 Cloudless 2016 (EOX, CC BY 4.0) · AWS Terrain Tiles';
+
+    const scaleBaseY = Math.round(H * (isVertical ? 0.725 : 0.795));
+    const rightEdge = W - padX;
+
+    // Scale bar pill
+    const sFs = isVertical ? 17 : 15;
+    ctx.font = `700 ${sFs}px "IBM Plex Mono", "Consolas", monospace`;
+    const pillW = Math.max(barPx + 28, ctx.measureText(barLabel).width + 28);
+    const pillH = 42;
+    const sx = rightEdge - pillW;
+    const sy = scaleBaseY - pillH;
+    ctx.fillStyle = 'rgba(8, 13, 21, 0.78)';
+    roundRect(ctx, sx, sy, pillW, pillH, 6);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    const bx1 = rightEdge - 14;
+    const bx0 = bx1 - barPx;
+    const byLine = sy + pillH - 11;
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(bx0, byLine - 6);
+    ctx.lineTo(bx0, byLine);
+    ctx.lineTo(bx1, byLine);
+    ctx.lineTo(bx1, byLine - 6);
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
+    ctx.fillText(barLabel, bx1, sy + 6);
+
+    // Subtle licence credit right under scale bar (still above karaoke zone)
+    ctx.font = `500 ${isVertical ? 14 : 13}px "IBM Plex Mono", "Consolas", monospace`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
+    drawOutlinedText(ctx, creditStr, rightEdge, scaleBaseY + 6, 'rgba(226, 232, 240, 0.84)', 'rgba(4, 7, 12, 0.88)', 3.2);
+    ctx.restore();
+  }
+
+  ctx.restore();
+  return { cam, project };
 }
 
 // ===========================================================================
