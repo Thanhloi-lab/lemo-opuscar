@@ -96,6 +96,19 @@ export async function openDemo(dir, { w = 1920, h = 1080, q = '', warnings = fal
   try { await page.waitForFunction(() => window.READY === true, null, { timeout: 180000 }); }
   catch (e) { if (quitting) await quit(); console.error(`window.READY never became true (waited ${((Date.now() - t0) / 1000).toFixed(0)} s, limit 180 s): ${e.message.split('\n')[0]}`); await quit(); }
   finally { clearTimeout(hint); }
+  // Eagerly fetch & decode EVERY declared @font-face (all weights + all unicode-range slices such as
+  // Vietnamese/latin-ext/CJK) before handing the page to any render worker. Plain `document.fonts.ready`
+  // leaves unused weights/subsets unloaded at t=0, causing 1-frame fallback flicker at mid-film worker seams.
+  await page.evaluate(async () => {
+    if (!document.fonts) return;
+    await document.fonts.ready;
+    const pending = [];
+    for (const face of document.fonts) {
+      if (face.status !== 'loaded') pending.push(face.load().catch(() => {}));
+    }
+    if (pending.length) await Promise.all(pending);
+    await document.fonts.ready;
+  });
   const lost = gl && await glLost(page);   // a blank film is worse than a failed render
   if (lost) {
     console.error(`the WebGL context (${lost}) was lost before the first frame: ${GL_LOST_HELP}`);

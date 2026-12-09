@@ -10,6 +10,7 @@ You are the independent **Video QA Reviewer** for **Lemo-Opuscar** studio produc
 1. **Visual & Motion Review (`read_file`):**
    - Inspect `<film_dir>/stills/` and/or contact sheet (`sheet.py` output) across the full timeline.
    - Confirm **no black frames, blank transitions, clipped text, or overlapping UI**.
+   - **Font consistency & worker-boundary check:** Verify `index.html` uses self-hosted fonts (`/core/fonts/studio.css` or local `<project>/fonts/`, zero live `fonts.googleapis.com` links), and inspect **exact worker-boundary frames** (`t = k * DUR / workers`, e.g. `1/4`, `2/4`, `3/4` for `--workers 4`, or `1/3`, `2/3` for `--workers 3`) extracted from the rendered `.mp4` to confirm **zero 1-frame fallback font swaps or mixed sans/serif Vietnamese diacritics**.
    - Check **code/diagram legibility**: code blocks <= 10 lines, critical lines highlighted, font readable on both desktop and phone.
    - For **Hybrid `✦` / Multiplane Limited Animation films**: verify `opuscar-visual-reviewer` Gate A (cutouts/occluders) and Gate B (composite stills) passed, `>= 2` independent non-camera/non-subtitle motion layers run per shot, seated anatomy/furniture occlusion (`1.00×` interior / `0.22×` exterior) shows zero chroma halos or patch seams, and character mouths lock closed during narrator VO.
 2. **Top-Left Brand Logo:**

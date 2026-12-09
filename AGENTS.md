@@ -96,6 +96,12 @@ All 99 styles · 全部风格:
 
 Report progress in the user's language. If a step fails, read the error, fix the cause and retry; go back to the user only for a decision or something only they can provide.
 
+## Fonts & typography consistency (mandatory repo-wide rule)
+
+- **Always self-host fonts locally — never link `https://fonts.googleapis.com/...` at render time.** Remote CDN stylesheets split fonts into lazy `unicode-range` subsets (`vietnamese`, `latin-ext`, `latin`); headless `video.mjs` workers jump straight to mid-film timestamps and paint a broken fallback frame (mixed sans/serif Vietnamese diacritics) while fetching.
+- **Unified studio default (`/core/fonts/studio.css`):** Load `<link rel="stylesheet" href="/core/fonts/studio.css">` (self-hosted SIL OFL 1.1 **`Be Vietnam Pro`** `300–800` for UI/titles/subtitles + **`IBM Plex Mono`** `400–700` for telemetry/code/coordinates, complete `vietnamese` + `latin-ext` + `latin` subsets). Use it across all films and overlays (`studio/overlay.js` auto-loads it) unless a `STYLE.md` explicitly requires a specialty/period typeface — in which case self-host that typeface's full language subsets inside `<project>/fonts/` with `font-display: block`.
+- **Eagerly force-load every `FontFace` before `window.READY = true`:** Never rely on `await document.fonts.ready` alone (which skips unused weights and `unicode-range` slices for Canvas 2D). Always call `await Promise.all([...document.fonts].map(f => f.load().catch(() => {})))` before setting `window.READY = true` (`core/render/page.mjs` also enforces this barrier automatically on every worker).
+
 ## Where things go
 
 - The film's project folder is `films/<name>/` in a clone (ignored by git), or `<name>/` in the user's folder in skill mode (see the skill's `SKILL.md`). Wherever a guide says `films/<name>/`, read "the project folder". Work only there, unless the user asks you to work in their own project.

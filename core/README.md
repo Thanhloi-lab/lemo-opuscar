@@ -19,7 +19,7 @@ Sizes are in TECHNIQUE.md §1.
 
 | Global | Required | Meaning |
 |---|---|---|
-| `window.READY = true` | yes | set once fonts and images are loaded |
+| `window.READY = true` | yes | set once fonts and images are loaded (`openDemo` also eagerly calls `face.load()` on every declared `document.fonts` entry so multi-worker renders never hit mid-film fallback flicker) |
 | `window.render(t)` | yes | draw the frame at second `t`; deterministic |
 | `window.DUR` | video, events, readcheck | film length in seconds |
 | `window.EV = [{t, type, …}]` | no | sound and cue events, exported by `events.mjs` |
@@ -63,7 +63,7 @@ All four page tools take `--size WxH` (default `1920x1080`, even numbers) and `-
 | `core/lib.js` | seeded random `mulberry`, `hash`, `vnoise`, `clamp(x,a,b)`, `lerp(a,b,t)`, `seg(t,a,b)` (0→1 between a and b), easing on 0–1 (`ss(t)`, `eio(t)`, `eo(t)`, `ei(t)`, `back(t,s)`, `spring(t,k,z)`), `monotone`/`track` interpolation, envelope `env` |
 | `core/three/post.js` | three.js post: physical depth of field, GTAO, bloom, colour grade, 2× supersampling |
 | `core/post/crt.js` | WebGL2 CRT / VHS pass over a 2D canvas |
-| `core/fonts/` | Fredoka, Lilita One, IM Fell English, ZCOOL KuaiLe (OFL, [`fonts/OFL.md`](fonts/OFL.md)) as subsets; ZCOOL holds only ≈ 200 characters |
+| `core/fonts/` | `studio.css` (unified self-hosted studio pack: **Be Vietnam Pro** 300–800 + **IBM Plex Mono** 400–700 with full `vietnamese` + `latin-ext` + `latin` subsets, SIL OFL 1.1) and `fonts.css` (Fredoka, Lilita One, IM Fell English, ZCOOL KuaiLe ≈ 200 chars; [`fonts/OFL.md`](fonts/OFL.md)) |
 | `core/assets/polyhaven/` | CC0 HDRIs and models (`SOURCES.md`) |
 
 ## Image generation

@@ -50,7 +50,33 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+async function ensureStudioFonts(autoLoad = true) {
+  if (autoLoad && typeof document !== 'undefined' && document.head) {
+    const href = '/core/fonts/studio.css';
+    if (!document.querySelector(`link[href="${href}"]`)) {
+      await new Promise((resolve) => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = href;
+        link.onload = () => resolve();
+        link.onerror = () => resolve();
+        document.head.appendChild(link);
+      });
+    }
+  }
+  if (typeof document !== 'undefined' && document.fonts) {
+    await document.fonts.ready;
+    const pending = [];
+    for (const face of document.fonts) {
+      if (face.status !== 'loaded') pending.push(face.load().catch(() => {}));
+    }
+    if (pending.length) await Promise.all(pending);
+    await document.fonts.ready;
+  }
+}
+
 export async function initOverlay(options = {}) {
+  await ensureStudioFonts(options.autoLoadStudioFonts !== false);
   const manifest = await fetchJSON(options.manifestUrl || './.runtime/runtime_manifest.json', true);
   const video = (await fetchJSON(options.videoUrl || './video.json', false)) || {};
   const cues = (await fetchJSON(options.cuesUrl || './karaoke_cues.json', false)) || [];

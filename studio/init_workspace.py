@@ -154,6 +154,10 @@ If any is not pre-registered in the active session, read its `.md` file and regi
 - Default narration (`vi`): local `VieNeu-TTS` (`$LIB/core/tts/tts_vieneu.py`, default `"{voice}"`), scanned with `vieneu-pronunciation` (`tune.py --scan SCRIPT.md` → `~/.vieneu/glossary.json` or `say` in `lines.json`). For `en`/`zh`, use `tts.py` / `tts_zh.py`.
 - **Hook in ≤ 3 s:** No slow greetings or logo intro animations. Resolve the hook cleanly at the end; no default "like/subscribe" CTA.
 - **Code & diagrams:** Keep code snippets **≤ 10 lines**, highlight critical lines, and ensure mobile-legible font sizes.
+- **Unified Self-Hosted Fonts (Zero Worker-Boundary Font Flicker):**
+  - **Never** link live `https://fonts.googleapis.com/...` CDN URLs in film pages at render time.
+  - Default unified font stack: link `<link rel="stylesheet" href="/core/fonts/studio.css">` (self-hosted OFL **`Be Vietnam Pro`** `300–800` + **`IBM Plex Mono`** `400–700`, full Vietnamese + Latin coverage; auto-loaded by `./.runtime/overlay.js`). Any style-specific extra font must also be self-hosted in `<film_dir>/fonts/` with `font-display: block`.
+  - Always force-load every declared `FontFace` (`await Promise.all([...document.fonts].map(f => f.load().catch(() => {})))`) before setting `window.READY = true` (never rely on `document.fonts.ready` alone).
 
 ---
 
