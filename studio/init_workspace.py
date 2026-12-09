@@ -157,7 +157,7 @@ If any is not pre-registered in the active session, read its `.md` file and regi
 - **Unified Self-Hosted Fonts (Zero Worker-Boundary Font Flicker):**
   - **Never** link live `https://fonts.googleapis.com/...` CDN URLs in film pages at render time.
   - Default unified font stack: link `<link rel="stylesheet" href="/core/fonts/studio.css">` (self-hosted OFL **`Be Vietnam Pro`** `300–800` + **`IBM Plex Mono`** `400–700`, full Vietnamese + Latin coverage; auto-loaded by `./.runtime/overlay.js`). Any style-specific extra font must also be self-hosted in `<film_dir>/fonts/` with `font-display: block`.
-  - Always force-load every declared `FontFace` (`await Promise.all([...document.fonts].map(f => f.load().catch(() => {})))`) before setting `window.READY = true` (never rely on `document.fonts.ready` alone).
+  - Always force-load every declared `FontFace` (`await Promise.all([...document.fonts].map(f => f.load().catch(() => {{}})))`) before setting `window.READY = true` (never rely on `document.fonts.ready` alone).
 
 ---
 
